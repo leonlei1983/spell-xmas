@@ -153,6 +153,11 @@ header.slim{padding-top:14px}header.slim p{display:none}header.slim h1{font-size
 @media(max-width:600px){.tag b{font-size:20px}.gh button{margin-inline-start:0}}
 .bkbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;max-width:980px;margin:8px auto 0;padding:8px 12px;border-radius:14px;background:#fff4d6;color:#5a3d00;font-size:15px}
 .bkbar.bad{background:#fde2e1;color:#7a1f2b}
+.dexg .mr{border-color:#e5534b!important;border-width:2px}.dexg .my{border-color:#e3b341!important;border-width:2px}.dexg .mg{border-color:#3fb950!important;border-width:2px}.dexg .ms{display:block;font-style:normal;font-size:11px;opacity:.7}
+.race{text-align:left}.race label{display:block;margin:8px 0 4px;font-weight:700}.race input,.race textarea{font:inherit;padding:8px 10px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink);width:100%;max-width:320px}
+.race textarea{max-width:100%;font:13px monospace}.rbig{font-size:64px;font-weight:800;text-align:center;font-variant-numeric:tabular-nums}.rclock{font-size:28px;font-weight:800;font-variant-numeric:tabular-nums}
+.rtr{position:relative;height:14px;border-radius:7px;background:var(--line);margin:6px 0}.rtr i{position:absolute;left:0;top:0;bottom:0;border-radius:7px}.rtr .me{background:#3fb950}.rtr .gh{background:#8888;height:6px;top:4px}
+.rtab{width:100%;border-collapse:collapse;margin:8px 0}.rtab td,.rtab th{padding:4px 8px;border-bottom:1px solid var(--line);text-align:left}.rtab .slow{color:#e5534b;font-weight:700}
 </style>
 </head>
 <body>
@@ -183,21 +188,21 @@ header.slim{padding-top:14px}header.slim p{display:none}header.slim h1{font-size
     <fieldset><legend>幾題？</legend><div class="bar" id="oCount"></div></fieldset>
     <fieldset><legend>怎麼寫答案？</legend><div class="bar" id="oInput"></div>
       <p class="note">用平板也可以選「打字」，再把鍵盤切到手寫（iPad 的隨手寫、Android Gboard 的手寫），直接用手指或筆寫，系統會自己認出字母並批改。「手寫板」是寫在畫面上，寫完自己對答案。</p></fieldset>
-    <div class="row"><button class="btn" id="go">開始小考</button><button class="btn alt" id="go60">60 秒挑戰</button></div><p class="note" style="margin:0">60 秒挑戰：看中文打字，60 秒內拼對越多越好。<b id="best60"></b></p>
+    <div class="row"><button class="btn" id="go">開始小考</button><button class="btn alt" id="go60">60 秒挑戰</button><button class="btn alt" id="goRace">🏁 拼字比賽</button></div><p class="note" style="margin:0">60 秒挑戰：看中文打字，60 秒內拼對越多越好。<b id="best60"></b></p>
   </div>
   <div class="quiz" id="run" hidden></div>
 </div>
 <div id="game" hidden>
 <div class="daily" id="dailyG"></div>
 <section class="gband" id="gband"><div class="gdev"><div class="scr" id="scr"><canvas id="gc" aria-label="寵物和迷宮的畫面"></canvas><div class="gov" id="gov" hidden></div></div>
-<div class="ghud"><span>金幣 <b id="gCoins">0</b></span><span><span id="gName"></span> 等級 <b id="gLv">1</b><b id="gCh" style="color:#e0a400"></b></span><span>飽足 <span class="gbar"><i id="gFull"></i></span></span>
+<div class="ghud"><span>金幣 <b id="gCoins">0</b></span><span>寶石 <b id="gGem">0</b></span><span><span id="gName"></span> 等級 <b id="gLv">1</b><b id="gCh" style="color:#e0a400"></b></span><span>飽足 <span class="gbar"><i id="gFull"></i></span></span>
 <div class="gbtns"><button class="gbtn lt" id="gPet">換寵物</button><button class="gbtn" id="gFeed">商店</button><button class="gbtn" id="gGo">去探險</button><span id="gHp" class="ghp" hidden></span><span id="gSteps" class="gsteps" hidden></span><button class="gbtn" id="gRoll" hidden style="background:#e0592a">答題擲骰子</button><button class="gbtn" id="gHome" hidden>回家</button></div></div>
 <div class="dpad" id="dpad" hidden><button class="u" data-d="0,-1" aria-label="往上">▲</button><button class="l" data-d="-1,0" aria-label="往左">◀</button><button class="d" data-d="0,1" aria-label="往下">▼</button><button class="r" data-d="1,0" aria-label="往右">▶</button></div>
 </div></section>
 <section class="dex" id="taskG"></section>
 <section class="dex"><div class="gh"><h2>單字圖鑑</h2><span class="n" id="dexN"></span></div>
 <p class="note">任何地方答對同一個字 3 次就收服它（小考、遊戲都算）。每收服 10 個字送 10 金幣。點收服的字會唸給你聽。</p>
-<details class="dexd"><summary>看全部 150 個字的收服進度</summary><div class="dexg" id="dexG"></div></details></section>
+<div id="weak10" class="note"></div><details class="dexd"><summary>看全部 150 個字的收服進度與熟悉度</summary><p class="note">外框顏色是熟悉度：紅＝還不熟、黃＝普通、綠＝很熟。很久沒練的字熟悉度會慢慢下降。</p><div class="dexg" id="dexG"></div></details></section>
 <section class="dex"><div class="gh"><h2>怎麼玩</h2></div>
 <ul class="how"><li>小考答對拿金幣（沒用提示 2 枚），金幣在遊戲裡買食物餵寵物。</li>
 <li>每天有 2 張「今日加成卡」，那兩類答對金幣 ×2。探險時你已經會的字比較少出現，還不熟的字、今日加成的字比較常出現。</li>
@@ -209,7 +214,7 @@ header.slim{padding-top:14px}header.slim p{display:none}header.slim h1{font-size
 <li>15 座島都解放後，最終島開啟：最終魔王從 150 個字隨機考 15 個，只有 3 顆愛心。打倒牠就破關，拿到破關皇冠。</li>
 <li>地圖上的「？」格：可能是傳送門（拼對往出口跳）、小商人（拼對送蘋果）、下雨（少走 1 步）或幸運星。</li>
 <li>寵物長大會學技能（每答對 8 題充 1 格 ⚡，最多 3 格）：等級 2 偷看第一個字母、等級 3 骰到 1～3 可以重擲、等級 4 嚇跑小怪物。</li>
-<li>商店除了食物，還有帽子、眼鏡、特效可以幫寵物打扮。</li></ul>
+<li>商店除了食物，還有帽子、眼鏡、特效可以幫寵物打扮。</li><li>每個字都有「熟悉度」：最近答對、答得快會變高，答錯、想很久、用提示會變低，很久沒練也會慢慢下降。探險和怪物會多考你不熟的字，單字圖鑑用紅黃綠顯示。</li><li>寶石：每天第一次來玩、第一次解放一座島、今日任務全部完成、比賽打破自己的紀錄都會拿到。下一版可以用寶石抽寵物蛋。</li><li>小考頁的「🏁 拼字比賽」：10 題比速度，同一個比賽碼大家的題目一樣，比完把成績碼傳給老師排名。</li></ul>
 <p class="note">進度存在這台裝置的瀏覽器裡，不用登入。清除瀏覽資料、用無痕視窗、換瀏覽器，或很久沒打開（iPad 約 7 天）都可能不見，所以請常按「複製進度碼」，貼到記事本或傳給家長保存；需要時按「貼上進度碼」就能拿回來。</p>
 <div class="row"><button class="btn alt sm" id="bkOut">複製進度碼</button><button class="btn alt sm" id="bkIn">貼上進度碼</button></div>
 <div id="bkBox" hidden><textarea id="bkTxt" rows="3" style="width:100%;font:14px monospace;border-radius:10px;border:2px solid var(--line);padding:8px;background:var(--card);color:var(--ink)"></textarea><div class="row"><button class="btn sm" id="bkGo">還原這個進度</button></div><p class="note" id="bkMsg"></p></div>
@@ -375,10 +380,30 @@ const W=RAW.trim().split("\n").map((l,i)=>{const [w,zh,pos,s,g]=l.split("|");ret
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const SPK='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
-const PROG=["sp.pet","sp.dex","sp.miss","sp.ok","sp.earn","sp.task","sp.best60"],PREF=["sp.speed","sp.theme","sp.mode","sp.count","sp.input","sp.sfx"];
+const PROG=["sp.pet","sp.dex","sp.miss","sp.ok","sp.earn","sp.task","sp.best60","sp.mast","sp.race","sp.raceLB"],PREF=["sp.speed","sp.theme","sp.mode","sp.count","sp.input","sp.sfx","sp.raceName","sp.raceCode","sp.gemDay","sp.raceGem"];
 const SY={quiet:0,stale:false,localOK:true};
 const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set(k,v){if(SY.stale)return;try{localStorage.setItem(k,JSON.stringify(v))}catch{SY.localOK=false}
   if(PROG.includes(k)&&!SY.quiet){try{localStorage.setItem("sp.t",String(Date.now()))}catch{}}}};
+/* save format version: before upgrading, keep a full copy of the old save (sp.backup.v<old>); upgrades only add, never remove */
+const SAVE_VER=2;
+(function upgradeSave(){let v=1;try{v=Number(JSON.parse(localStorage.getItem("sp.ver")))||1}catch{}if(v>=SAVE_VER)return;
+  try{const snap={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith("sp.")&&!k.startsWith("sp.backup"))snap[k]=localStorage.getItem(k)}
+    if(Object.keys(snap).length&&!localStorage.getItem("sp.backup.v"+v))localStorage.setItem("sp.backup.v"+v,JSON.stringify({at:Date.now(),snap}))}catch{}
+  if(v<2){/* v2: familiarity per word, seeded from what the kid already did */
+    try{if(!localStorage.getItem("sp.mast")){const dex=JSON.parse(localStorage.getItem("sp.dex")||"{}")||{},miss=JSON.parse(localStorage.getItem("sp.miss")||"[]")||[],m={},now=Date.now();
+      for(const[w,n]of Object.entries(dex)){const h=Array(Math.min(3,n|0)).fill(1);if(h.length)m[w]={h,at:now}}
+      for(const w of miss){(m[w]=m[w]||{h:[],at:now}).h.push(0)}
+      localStorage.setItem("sp.mast",JSON.stringify(m))}}catch{}}
+  try{localStorage.setItem("sp.ver",JSON.stringify(SAVE_VER))}catch{}})();
+/* familiarity 0-100: recent answers count more, slow answers and hints lower it, it fades slowly when not practised */
+let askT=0,askHint=false;
+function mScore(e){if(!e||!e.h||!e.h.length)return 0;let s=0,wt=0;e.h.forEach((r,i)=>{s+=r*(i+1);wt+=i+1});let sc=s/wt*100*Math.min(1,e.h.length/3);
+  if(e.ms&&e.ms.length){const avg=e.ms.reduce((a,b)=>a+b,0)/e.ms.length,thr=e.len?2500+e.len*700:8000;if(avg>thr)sc*=Math.max(.7,thr/avg)}
+  if(e.hn)sc*=.85;const days=(Date.now()-(e.at||0))/864e5;if(days>1)sc*=Math.pow(.97,days-1);return Math.round(Math.max(0,Math.min(100,sc)))}
+function mRec(x,ok){const m=store.get("sp.mast",{}),e=m[x.w]||{h:[]};e.h=[...(e.h||[]),ok?1:0].slice(-5);
+  const ms=askT?Date.now()-askT:0;if(ok&&ms>300&&ms<60000)e.ms=[...(e.ms||[]),ms].slice(-3);e.len=x.w.length;e.hn=ok&&askHint?1:0;e.at=Date.now();m[x.w]=e;store.set("sp.mast",m)}
+function weakest(n){const m=store.get("sp.mast",{}),key=x=>m[x.w]?mScore(m[x.w]):1000;/* words already practised and still weak first, never-seen words after them */
+  return [...W].sort((a,b)=>key(a)-key(b)).slice(0,n)}
 
 /* speech */
 let voice=null;
@@ -418,7 +443,7 @@ chips("oMode","mode",[["listen","聽英文，寫單字"],["zh","看中文，寫�
 chips("oCount","count",[[10,"10 題"],[20,"20 題"],[0,"全部"]]);
 chips("oInput","input",[["type","打字"],["hand","手寫板"]]);
 function fillRange(){const miss=store.get("sp.miss",[]);const cur=$("oRange").value||"all";
-  $("oRange").innerHTML=`<option value="all">全部 150 個</option><option value="star">只考 ★ 字（${W.filter(x=>x.star).length} 個）</option>`+(miss.length?`<option value="miss">我答錯過的（${miss.length} 個）</option>`:"")+Object.keys(GROUPS).map(g=>`<option value="${g}">${GROUPS[g][0]}（${W.filter(x=>x.g===g).length} 個）</option>`).join("");
+  $("oRange").innerHTML=`<option value="all">全部 150 個</option><option value="star">只考 ★ 字（${W.filter(x=>x.star).length} 個）</option>`+`<option value="weak">最不熟的 20 個字</option>`+(miss.length?`<option value="miss">我答錯過的（${miss.length} 個）</option>`:"")+Object.keys(GROUPS).map(g=>`<option value="${g}">${GROUPS[g][0]}（${W.filter(x=>x.g===g).length} 個）</option>`).join("");
   $("oRange").value=[...$("oRange").options].some(o=>o.value===cur)?cur:"all"}
 fillRange();
 
@@ -427,12 +452,12 @@ let Q=[],qi=0,right=0,wrongs=[],done=false,timed=false,tEnd=0,tIv=0;
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 function start(list){
   if(!list){const r=$("oRange").value;const miss=store.get("sp.miss",[]);
-    list=W.filter(x=>r==="all"||(r==="star"&&x.star)||(r==="miss"&&miss.includes(x.w))||x.g===r)}
+    list=r==="weak"?weakest(20):W.filter(x=>r==="all"||(r==="star"&&x.star)||(r==="miss"&&miss.includes(x.w))||x.g===r)}
   timed=false;Q=shuffle([...list]);if(opt.count)Q=Q.slice(0,opt.count);qi=0;right=0;wrongs=[];
   $("setup").hidden=true;$("run").hidden=false;ask();
 }
 $("go").onclick=()=>start();
-$("go60").onclick=()=>{const r=$("oRange").value,miss=store.get("sp.miss",[]);let list=W.filter(x=>r==="all"||(r==="star"&&x.star)||(r==="miss"&&miss.includes(x.w))||x.g===r);
+$("go60").onclick=()=>{const r=$("oRange").value,miss=store.get("sp.miss",[]);let list=r==="weak"?weakest(20):W.filter(x=>r==="all"||(r==="star"&&x.star)||(r==="miss"&&miss.includes(x.w))||x.g===r);
   Q=[];while(Q.length<120)Q.push(...shuffle([...list]));qi=0;right=0;wrongs=[];timed=true;tEnd=Date.now()+60000;clearInterval(tIv);
   tIv=setInterval(()=>{const left=Math.max(0,Math.ceil((tEnd-Date.now())/1000));if($("tLeft"))$("tLeft").textContent=left;if($("tBar"))$("tBar").style.width=(left/60*100)+"%";if(left<=0){clearInterval(tIv);finish()}},250);
   $("setup").hidden=true;$("run").hidden=false;ask()};
@@ -440,7 +465,7 @@ function showBest(){const b=store.get("sp.best60",0);if($("best60"))$("best60").
 showBest();
 let hintUsed=false;
 function ask(){
-  done=false;hintUsed=false;const x=Q[qi];
+  done=false;hintUsed=false;askT=Date.now();askHint=false;const x=Q[qi];
   const qm=timed?"zh":opt.mode,qin=timed?"type":opt.input;
   const prompt=qm==="listen"
     ?`<div class="ask"><button class="play" id="pl" aria-label="再聽一次">${SPK}</button><div><div style="font-weight:700;font-size:20px">聽聽看，寫出這個字</div><div class="note">再按一次會唸慢一點</div></div></div>`
@@ -452,7 +477,7 @@ function ask(){
   <div class="qtag">${prompt}<div class="hint en" id="hint"></div>${input}<div id="fb"></div></div>
   <div class="row" style="margin-top:14px"><button class="btn alt sm" id="quit">結束，回設定</button></div>`;
   $("pl").onclick=()=>say(x.w);
-  $("hn").onclick=()=>{hintUsed=true;$("hint").textContent=x.w[0]+" "+"_ ".repeat(x.w.length-1)+`（${x.w.length} 個字母）`};
+  $("hn").onclick=()=>{hintUsed=true;askHint=true;$("hint").textContent=x.w[0]+" "+"_ ".repeat(x.w.length-1)+`（${x.w.length} 個字母）`};
   $("quit").onclick=finish;
   if(qin==="type"){
     const a=$("ans");a.focus();a.onkeydown=e=>{if(e.key!=="Enter")return;if(e.isComposing||e.keyCode===229){setTimeout(()=>{if(!done)check(a.value)},120);return}e.preventDefault();done?next():check(a.value)};
@@ -462,7 +487,7 @@ function ask(){
 }
 const norm=s=>s.normalize("NFKC").toLowerCase().replace(/[’‘]/g,"'").replace(/[^a-z' -]/g,"").replace(/\s+/g," ").trim();
 function diff(got,want){return [...want].map((c,i)=>got[i]===c?esc(c):`<span class="x">${esc(c)}</span>`).join("")}
-function mark(ok,x){
+function mark(ok,x){mRec(x,ok);
   if(ok){const d=store.get("sp.dex",{});const before=Object.values(d).filter(n=>n>=3).length;d[x.w]=(d[x.w]||0)+1;store.set("sp.dex",d);
     chargeTick();if(d[x.w]===3){taskInc("collect");const now=before+1;setTimeout(()=>{toast(`收服 ${x.w}！`);if(now%10===0)addCoins(10,`圖鑑 ${now} 個`)},50)}}
   if(ok)right++;else{wrongs.push(x);const m=store.get("sp.miss",[]);if(!m.includes(x.w))store.set("sp.miss",[...m,x.w])}
@@ -629,7 +654,7 @@ return (key,shut)=>{const[base,...mods]=key.split("+");const[bk,c1,c2]=base.spli
 /* ---------- pet game (stored only in this browser) ---------- */
 const PETS={slime:["史萊姆","#5cc48a"],cat:["小貓","#f0a54a"],dog:["小狗","#c98d5a"],bunny:["小兔","#f3d7e0"],penguin:["小企鵝","#3a4a5c"]};
 const FOOD=[["蘋果",3,20,5],["布丁",6,40,12],["蛋糕",10,70,25]]; /* name, coins, fullness, growth */
-const G=Object.assign({pet:"",name:"",coins:0,full:80,exp:0,maze:1,at:Date.now(),isl:"",clr:[],won:false,own:[],wear:{},ch:0,chc:0},store.get("sp.pet",{}));
+const G=Object.assign({gem:0,pet:"",name:"",coins:0,full:80,exp:0,maze:1,at:Date.now(),isl:"",clr:[],won:false,own:[],wear:{},ch:0,chc:0},store.get("sp.pet",{}));
 const gsave=()=>store.set("sp.pet",G);
 function decay(){const h=(Date.now()-G.at)/3.6e6;G.full=Math.max(0,G.full-h*3);G.at=Date.now();SY.quiet=1;gsave();SY.quiet=0} /* about 3 per hour */
 decay();
@@ -652,6 +677,7 @@ function showErr(where,e){try{const m=(e&&(e.message||e.reason&&e.reason.message
   b.textContent="出錯了（"+where+"）："+String(m).slice(0,160)+"　請截圖給大人，點這裡關掉"}catch{}}
 addEventListener("error",e=>{if(e.message==="Script error."||e.target!==window&&!e.error)return;showErr("程式",e.error||e.message)});addEventListener("unhandledrejection",e=>showErr("程式",e.reason));
 function toast(m){toastMsg=m;toastT=Date.now()+1800}
+function addGem(n,why){G.gem=(G.gem||0)+n;gsave();hud();sfx("win");setTimeout(()=>toast(`+${n} 寶石 ${why||""}`),900)}
 function addCoins(n,why){if(n<=0){toast(why||"這題沒有金幣");return}sfx("coin");G.coins+=n;gsave();hud();toast(`+${n} 金幣 ${why||""}`)}
 /* coins for answering a word right: fresh words and new groups pay more, repeating the same word or group pays less */
 function today(){const d=new Date();return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()}
@@ -848,9 +874,10 @@ function shop(tab="food"){
 }
 function findW(w){return W.find(x=>x.w===w)}
 function pickLong(){const l=W.filter(x=>x.w.length>=8);return l[Math.floor(Math.random()*l.length)]}
-function wordWeight(x,dex,miss,bonus){const n=dex[x.w]||0;let w=n>=3?.15:n===2?.4:n===1?.7:1.5;if(miss.includes(x.w))w=3;if(bonus.includes(x.g))w*=2;return w}
+let MASTC={};
+function wordWeight(x,dex,miss,bonus){const e=MASTC[x.w];let w=!e?1.5:.12+Math.pow(1-mScore(e)/100,2)*3;if(miss.includes(x.w))w*=1.5;if(bonus.includes(x.g))w*=2;return w}
 let recentPick=[];
-function pickWord(g){const pool=g&&g!=="Z"?W.filter(x=>x.g===g):W,dex=store.get("sp.dex",{}),miss=store.get("sp.miss",[]),bonus=dailyGroups(),keep=Math.min(8,Math.floor(pool.length/2));
+function pickWord(g){MASTC=store.get("sp.mast",{});const pool=g&&g!=="Z"?W.filter(x=>x.g===g):W,dex=store.get("sp.dex",{}),miss=store.get("sp.miss",[]),bonus=dailyGroups(),keep=Math.min(8,Math.floor(pool.length/2));
   let ws=pool.map(x=>recentPick.slice(0,keep).includes(x.w)?0:wordWeight(x,dex,miss,bonus));let tot=ws.reduce((a,b)=>a+b,0);if(!tot){ws=pool.map(()=>1);tot=pool.length}let r=Math.random()*tot;
   let pick=pool[pool.length-1];for(let i=0;i<pool.length;i++){r-=ws[i];if(r<=0){pick=pool[i];break}}
   recentPick=[pick.w,...recentPick].slice(0,8);return pick}
@@ -882,9 +909,9 @@ function startIsland(){try{newMaze();mode="maze";try{build3d()}catch(e){console.
   toast(`來到${isleName(M.isl)}！${M.isl==="Z"?"最終魔王在出口等你":M.cleared?"這座島已經解放了":M.awake?"島主醒著，在出口等你":"島主還在睡覺"}`)}catch(e){showErr("迷宮",e)}hud()}
 function islandCleared(){
   const g=M.isl;sfx("win");
-  if(g==="Z"){const first=!G.won;G.won=true;if(!G.own.includes("crown"))G.own.push("crown");G.wear.hat="crown";gsave();addCoins(first?100:20,"打倒最終魔王");
+  if(g==="Z"){const first=!G.won;G.won=true;if(!G.own.includes("crown"))G.own.push("crown");G.wear.hat="crown";gsave();addCoins(first?100:20,"打倒最終魔王");if(first)addGem(3,"打倒最終魔王");
     overlay(`<h3>破關了！</h3><div style="font-size:44px">👑</div><p>150 個字的島嶼全部解放，最終魔王也被你打倒了！<br>${first?"寵物戴上了「破關皇冠」，可以在商店的裝扮裡換。":"再次打倒最終魔王！"}</p><div class="row"><button class="gbtn" id="hm">回家</button></div>`)}
-  else{if(!G.clr.includes(g))G.clr.push(g);gsave();addCoins(20,"解放"+isleName(g));const n=G.clr.length;
+  else{if(!G.clr.includes(g)){G.clr.push(g);addGem(1,"第一次解放"+isleName(g))}gsave();addCoins(20,"解放"+isleName(g));const n=G.clr.length;
     overlay(`<h3>解放了${isleName(g)}！</h3><p>已解放 ${n} / 15 座島。${n===15?"<br><b>最終島開啟了！</b>":""}</p><div class="row"><button class="gbtn" id="im">島嶼地圖</button><button class="gbtn lt" id="hm">回家</button></div>`)}
   $("gov").onclick=e=>{if(e.target.id==="hm"){closeOv();$("gov").onclick=null;mode="home";hud()}if(e.target.id==="im"){closeOv();$("gov").onclick=null;mode="home";hud();islandMap()}};
 }
@@ -899,7 +926,7 @@ function taskInc(id,k=1){const list=todayTasks(),tk=list.find(x=>x[0]===id);if(!
 function renderTasks(){const el=$("taskG");if(!el)return;const t=taskLog();
   el.innerHTML=`<div class="gh"><h2>今日任務</h2><span class="n">每個 10 金幣，明天換新的</span></div>`+todayTasks().map(([id,txt,goal])=>{const n=Math.min(goal,t.n[id]||0),got=t.got.includes(id);
     return `<div class="task"><div><b>${txt}</b><div class="tbar"><i style="width:${n/goal*100}%"></i></div><span class="note">${n} / ${goal}</span></div><button class="btn sm" data-t="${id}" ${n<goal||got?"disabled":""}>${got?"已領":"領 10 金幣"}</button></div>`}).join("")}
-document.addEventListener("click",e=>{const b=e.target.closest("[data-t]");if(!b||b.disabled)return;const t=taskLog();if(t.got.includes(b.dataset.t))return;t.got.push(b.dataset.t);store.set("sp.task",t);addCoins(10,"每日任務");renderTasks()});
+document.addEventListener("click",e=>{const b=e.target.closest("[data-t]");if(!b||b.disabled)return;const t=taskLog();if(t.got.includes(b.dataset.t))return;t.got.push(b.dataset.t);store.set("sp.task",t);addCoins(10,"每日任務");if(todayTasks().every(([id])=>t.got.includes(id)))addGem(1,"今日任務全部完成");renderTasks()});
 
 /* ---------- wardrobe ---------- */
 const ITEMS=[["bow","hat","蝴蝶結",15],["beanie","hat","毛帽",20],["flower","hat","花圈",25],["santa","hat","聖誕帽",30],["tophat","hat","紳士帽",40],["wizard","hat","魔法帽",50],
@@ -923,7 +950,7 @@ function challenge(kind,key){
   overlay(`<h3>${title}</h3><div class="zh">${esc(x.zh)}</div><div class="note">${esc(x.pos)}　寫出英文單字</div><div class="hint en" id="gHint"></div>
    <input id="gA" class="en" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done"><div id="gR"></div>
    <div class="row"><button class="gbtn" id="gOk">送出</button><button class="gbtn lt" id="gSay">聽發音</button>${peek?'<button class="gbtn lt" id="gPeek">偷看 ⚡</button>':""}${scare?'<button class="gbtn lt" id="gScare">嚇跑 ⚡</button>':""}${kind==="d"||kind==="b"?"":'<button class="gbtn lt" id="gNo">先離開</button>'}</div>`);
-  const a=$("gA");a.focus();let done=false,ok=false,peeked=false;
+  const a=$("gA");a.focus();let done=false,ok=false,peeked=false;askT=Date.now();askHint=false;
   const fin=()=>{closeOv();$("gov").onclick=null;if(kind==="d")ok?roll():(M.steps=1,toast("可以走 1 步"),hud());if(kind==="b"&&ok&&!M.bossQ.length)islandCleared();if(kind==="t"&&ok)teleport()};
   const go=()=>{if(done){fin();return}done=true;ok=norm(a.value)===x.w;const weak=store.get("sp.miss",[]).includes(x.w);mark(ok,x);
     const pay=(base,what)=>{if(peeked)base=Math.max(1,Math.floor(base/2));const r=reward(x,base,{weak});addCoins(r.n,r.n>0?what+(r.why?"（"+r.why+"）":""):what+"：沒有金幣（"+r.why+"）")};
@@ -943,7 +970,7 @@ function challenge(kind,key){
     a.hidden=true;$("gHint").hidden=true;const nt=$("gov").querySelector(".gbox>.note");if(nt)nt.hidden=true;$("gOk").focus({preventScroll:true});$("gOk").scrollIntoView({block:"nearest"})};
   a.onkeydown=e=>{if(e.key!=="Enter")return;if(e.isComposing||e.keyCode===229){setTimeout(()=>{if(!done)go()},120);return}e.preventDefault();if(Date.now()>lockT)go()};
   $("gov").onclick=e=>{const id=e.target.id;if(id==="gOk"&&Date.now()>lockT)go();if(id==="gSay")say(x.w);if(id==="gNo")fin();
-    if(id==="gPeek"&&!peeked){peeked=true;useCharge();$("gPeek").hidden=true;$("gHint").textContent=x.w[0]+" "+"_ ".repeat(x.w.length-1)+`（${x.w.length} 個字母）`;a.focus()}
+    if(id==="gPeek"&&!peeked){peeked=true;askHint=true;useCharge();$("gPeek").hidden=true;$("gHint").textContent=x.w[0]+" "+"_ ".repeat(x.w.length-1)+`（${x.w.length} 個字母）`;a.focus()}
     if(id==="gScare"){useCharge();delete M.things[key];thingGone(key);closeOv();$("gov").onclick=null;toast("怪物被嚇跑了！")}};
 }
 const PIPS={1:[[1,1]],2:[[0,0],[2,2]],3:[[0,0],[1,1],[2,2]],4:[[0,0],[2,0],[0,2],[2,2]],5:[[0,0],[2,0],[1,1],[0,2],[2,2]],6:[[0,0],[2,0],[0,1],[2,1],[0,2],[2,2]]};
@@ -1002,7 +1029,7 @@ function newMaze(){
   M={g,W:W2,px:1,py:1,ex:W2-2,ey:W2-2,things,words,steps:0,isl,awake,cleared,bossQ,boss:bossQ.length,hearts:3};
 }
 function hud(){
-  $("gCoins").textContent=G.coins;$("gFull").style.width=Math.round(G.full)+"%";$("gLv").textContent=plevel();
+  $("gCoins").textContent=G.coins;$("gGem").textContent=G.gem||0;$("gFull").style.width=Math.round(G.full)+"%";$("gLv").textContent=plevel();
   $("gName").textContent=G.name||PETS[G.pet]?.[0]||"";$("gCh").textContent=plevel()>=2?" ⚡"+G.ch:"";
   const mz=mode==="maze";
   $("gHome").hidden=!mz;$("gGo").hidden=mz;$("gFeed").hidden=mz;$("dpad").hidden=!mz||!M||!M.steps;
@@ -1025,10 +1052,11 @@ setInterval(()=>{decay();hud()},60000);
 hud();
 
 /* word collection */
-function renderDex(){const d=store.get("sp.dex",{});const got=W.filter(x=>(d[x.w]||0)>=3).length;$("dexN").textContent=`已收服 ${got} / ${W.length}`;
-  $("dexG").innerHTML=W.map(x=>{const n=Math.min(3,d[x.w]||0);return n>=3?`<button class="got" data-w="${esc(x.w)}"><b class="en">${esc(x.w)}</b><span>${esc(x.zh)}</span></button>`
-    :`<button disabled><b class="en">? ? ?</b><span>${esc(x.zh)}</span> <i>${"●".repeat(n)}${"○".repeat(3-n)}</i></button>`}).join("")}
-$("dexG").onclick=e=>{const b=e.target.closest("[data-w]");if(b)say(b.dataset.w)};
+function mCls(sc){return sc>=80?"mg":sc>=40?"my":"mr"}
+function renderDex(){const d=store.get("sp.dex",{}),MS=store.get("sp.mast",{});const wk=weakest(10).filter(x=>MS[x.w]&&mScore(MS[x.w])<80);$("weak10").innerHTML=wk.length?"最不熟的字："+wk.map(x=>`<button class=\"chip en\" data-w=\"${esc(x.w)}\">${esc(x.w)} ${mScore(MS[x.w])}</button>`).join(" "):"";const got=W.filter(x=>(d[x.w]||0)>=3).length;$("dexN").textContent=`已收服 ${got} / ${W.length}`;
+  $("dexG").innerHTML=W.map(x=>{const n=Math.min(3,d[x.w]||0);const sc=mScore(MS[x.w]),mc=MS[x.w]?mCls(sc):"";return n>=3?`<button class="got ${mc}" data-w="${esc(x.w)}" title="熟悉度 ${sc}"><b class="en">${esc(x.w)}</b><span>${esc(x.zh)}</span><i class="ms">熟悉度 ${sc}</i></button>`
+    :`<button disabled class="${mc}"><b class="en">? ? ?</b><span>${esc(x.zh)}</span> <i>${"●".repeat(n)}${"○".repeat(3-n)}</i></button>`}).join("")}
+$("dexG").onclick=e=>{const b=e.target.closest("[data-w]");if(b)say(b.dataset.w)};$("weak10").onclick=e=>{const b=e.target.closest("[data-w]");if(b)say(b.dataset.w)};
 /* keep data on this device: ask the browser not to clear it; move it with a code */
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist().catch(()=>{})}catch{}
 const BK=[...PROG,...PREF];
@@ -1054,6 +1082,74 @@ $("bkBarGo").onclick=()=>{location.hash="#game";setTimeout(()=>{$("bkOut").scrol
 $("bkBarX").onclick=()=>{$("bkBar").hidden=true;SY.bkX=1};
 bkRemind();try{localStorage.setItem("sp.seen",String(Date.now()))}catch{}
 setInterval(bkRemind,60000);
+
+/* ---------- race: same 10 words for everyone with the same race code; fastest total time wins ---------- */
+const RACE_N=10,PEN_WRONG=5000,PEN_HINT=3000,SALT="xmas-spell-150";
+function h32(str){let h=2166136261;for(const ch of str){h^=ch.charCodeAt(0);h=Math.imul(h,16777619)>>>0}return h}
+function raceWords(code){let a=h32("race:"+code)||1;const rnd=()=>{a=(a+0x6D2B79F5)>>>0;let t=a;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296};
+  const ws=[...W];for(let i=ws.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[ws[i],ws[j]]=[ws[j],ws[i]]}return ws.slice(0,RACE_N)}
+const raceCode=s=>String(s||"").toUpperCase().replace(/[^0-9A-Z]/g,"").slice(0,12);
+function defCode(){const d=new Date();return"DAY"+String(d.getMonth()+1).padStart(2,"0")+String(d.getDate()).padStart(2,"0")}
+const fmtS=ms=>(ms/1000).toFixed(1)+" 秒";
+function resultCode(r){const body={v:1,n:r.n,c:r.c,t:r.t,e:r.e,h:r.h,d:r.d};const k=h32(SALT+JSON.stringify(body)).toString(36);return btoa(unescape(encodeURIComponent(JSON.stringify({...body,k}))))}
+function readResult(txt){try{const o=JSON.parse(decodeURIComponent(escape(atob(txt.trim()))));const{k,...body}=o;if(o.v!==1||h32(SALT+JSON.stringify(body)).toString(36)!==k)return null;return o}catch{return null}}
+function lbFor(code){return(store.get("sp.raceLB",{})[code]||[]).slice().sort((a,b)=>a.t-b.t)}
+function lbHtml(code){const lb=lbFor(code);return lb.length?`<table class="rtab"><tr><th>名次</th><th>名字</th><th>時間</th><th>錯</th></tr>${lb.slice(0,10).map((r,i)=>`<tr><td>${i+1}</td><td>${esc(r.n)}</td><td>${fmtS(r.t)}</td><td>${r.e}</td></tr>`).join("")}</table>`:'<p class="note">這台裝置還沒有人比過這個比賽碼。</p>'}
+let RC=null;
+function raceSetup(){clearInterval(RC&&RC.iv);RC=null;$("setup").hidden=true;$("run").hidden=false;
+  const name=store.get("sp.raceName","")||G.name||"",code=store.get("sp.raceCode","")||defCode();
+  $("run").innerHTML=`<div class="res race"><h3 style="margin:0">🏁 拼字比賽</h3><p class="note">看中文打英文，10 題，比誰最快。答錯要改到對才能下一題，每錯一次加 5 秒；用提示加 3 秒。<br>同一個比賽碼，大家拿到的 10 個字一樣。老師或家長可以指定比賽碼。</p>
+  <label for="rcName">名字</label><input id="rcName" maxlength="12" value="${esc(name)}" autocomplete="off">
+  <label for="rcCode">比賽碼</label><input id="rcCode" class="en" maxlength="12" value="${esc(code)}" autocomplete="off" autocapitalize="characters">
+  <div class="row" style="margin-top:12px"><button class="btn" id="rcGo">開始比賽</button><button class="btn alt" id="rcJudge">裁判：看成績碼排名</button><button class="btn alt" id="rcBack">回設定</button></div>
+  <h4 style="margin:16px 0 0">這台裝置的排行榜（<span id="rcLbC">${esc(code)}</span>）</h4><div id="rcLb">${lbHtml(raceCode(code))}</div>
+  <p class="note">好幾個人輪流用同一台比：每個人輸入自己的名字再按開始，排行榜會一起排。</p></div>`;
+  $("rcCode").oninput=()=>{const c=raceCode($("rcCode").value);$("rcLbC").textContent=c;$("rcLb").innerHTML=lbHtml(c)};
+  $("rcBack").onclick=()=>{$("run").hidden=true;$("setup").hidden=false};$("rcJudge").onclick=raceJudge;
+  $("rcGo").onclick=()=>{const n=$("rcName").value.trim().slice(0,12),c=raceCode($("rcCode").value);if(!n){$("rcName").focus();return}if(!c){$("rcCode").focus();return}
+    store.set("sp.raceName",n);store.set("sp.raceCode",c);raceStart(n,c)}}
+function raceStart(n,c){const words=raceWords(c),best=(store.get("sp.race",{})[c]||null);RC={n,c,words,qi:0,pen:0,e:0,h:0,splits:[],t0:0,best,iv:0,hinted:false};
+  let k=3;const tick=()=>{$("run").innerHTML=`<div class="res"><div class="note">${esc(n)} 準備好了嗎？</div><div class="rbig">${k||"開始！"}</div></div>`;sfx(k?"tick":"win");
+    if(k-->0)setTimeout(tick,800);else setTimeout(()=>{RC.t0=Date.now();RC.iv=setInterval(raceClock,100);raceAsk()},500)};tick()}
+function raceNow(){return Date.now()-RC.t0+RC.pen}
+function raceClock(){if(!RC||!$("rcClk"))return;const t=raceNow();$("rcClk").textContent=fmtS(t);if(RC.best&&$("rcGh")){const done=RC.best.splits.filter(x=>x<=t).length;$("rcGh").style.width=(done/RACE_N*100)+"%"}}
+function raceAsk(){const x=RC.words[RC.qi];RC.hinted=false;RC.wrongNow=false;askT=Date.now();askHint=false;
+  $("run").innerHTML=`<div class="prog"><span>${esc(RC.n)}　第 ${RC.qi+1} / ${RACE_N} 題</span><span class="rclock" id="rcClk">${fmtS(raceNow())}</span></div>
+  <div class="rtr"><i class="me" style="width:${RC.qi/RACE_N*100}%"></i>${RC.best?`<i class="gh" id="rcGh" style="width:0"></i>`:""}</div>${RC.best?`<div class="note">灰色是你在這個比賽碼的最佳紀錄 ${fmtS(RC.best.t)}</div>`:""}
+  <div class="qtag"><div class="ask"><div><div class="zh">${esc(x.zh)}</div><div class="pos">${esc(x.pos)}　寫出英文單字</div></div></div><div class="hint en" id="rcHint"></div>
+  <input class="ans en" id="rcA" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" aria-label="寫出單字">
+  <div class="row"><button class="btn" id="rcOk">送出</button><button class="btn alt" id="rcHn">提示（+3 秒）</button><button class="btn alt" id="rcQuit">放棄</button></div><div id="rcFb"></div></div>`;
+  const a=$("rcA");a.focus();raceClock();
+  const sub=()=>{const v=norm(a.value);if(!v)return;if(v===x.w){if(!RC.wrongNow)mark(true,x);RC.wrongNow=false;sfx("ok");RC.splits.push(raceNow());RC.qi++;RC.qi<RACE_N?raceAsk():raceEnd()}
+    else{if(!RC.wrongNow)mark(false,x);RC.wrongNow=true;RC.e++;RC.pen+=PEN_WRONG;sfx("no");raceClock();$("rcFb").innerHTML=`<div class="fb no"><b>不對，+5 秒，再拼一次</b></div>`;a.select()}};
+  a.onkeydown=e=>{if(e.key!=="Enter")return;if(e.isComposing||e.keyCode===229){setTimeout(sub,120);return}e.preventDefault();sub()};
+  $("rcOk").onclick=sub;$("rcHn").onclick=()=>{if(RC.hinted)return;RC.hinted=true;askHint=true;RC.h++;RC.pen+=PEN_HINT;raceClock();$("rcHint").textContent=x.w[0]+" "+"_ ".repeat(x.w.length-1)+`（${x.w.length} 個字母）`;a.focus()};
+  $("rcQuit").onclick=()=>{clearInterval(RC.iv);RC=null;raceSetup()}}
+function raceEnd(){clearInterval(RC.iv);const r={n:RC.n,c:RC.c,t:raceNow(),e:RC.e,h:RC.h,d:Date.now()},per=RC.splits.map((t,i)=>t-(i?RC.splits[i-1]:0));
+  const all=store.get("sp.race",{}),old=all[r.c],nb=!old||r.t<old.t;if(nb){all[r.c]={t:r.t,splits:RC.splits,at:r.d};store.set("sp.race",all)}
+  const lb=store.get("sp.raceLB",{});lb[r.c]=[...(lb[r.c]||[]),{n:r.n,t:r.t,e:r.e,at:r.d}].sort((a,b)=>a.t-b.t).slice(0,30);store.set("sp.raceLB",lb);
+  if(nb&&old&&store.get("sp.raceGem","")!==today()){store.set("sp.raceGem",today());addGem(1,"比賽打破自己的紀錄")}
+  const slow=per.map((t,i)=>[t,i]).sort((a,b)=>b[0]-a[0]).slice(0,3).map(x=>x[1]),code=resultCode(r);sfx(nb?"win":"ok");
+  $("run").innerHTML=`<div class="res race"><div class="note">${esc(r.n)}　比賽碼 ${esc(r.c)}</div><div class="big">${fmtS(r.t)}</div>
+  <div style="font-size:18px;font-weight:700">${nb?(old?"打破自己的紀錄！":"第一次完成這個比賽碼！"):"最佳紀錄 "+fmtS(old.t)}</div><div class="note">答錯 ${r.e} 次（+${r.e*5} 秒）、提示 ${r.h} 次（+${r.h*3} 秒）</div>
+  <table class="rtab"><tr><th>#</th><th>單字</th><th>用時</th></tr>${RC.words.map((x,i)=>`<tr class="${slow.includes(i)?"slow":""}"><td>${i+1}</td><td class="en">${esc(x.w)} <span class="note">${esc(x.zh)}</span></td><td>${fmtS(per[i])}</td></tr>`).join("")}</table>
+  <p class="note">紅色是最慢的 3 個字，多練幾次會更快。</p>
+  <label>成績碼（複製傳給老師或家長，在「裁判」貼上就能排名）</label><textarea id="rcCodeOut" rows="3" readonly>${code}</textarea>
+  <div class="row"><button class="btn" id="rcCopy">複製成績碼</button><button class="btn" id="rcAgain">再比一次</button><button class="btn alt" id="rcNext">換人比</button><button class="btn alt" id="rcBack2">回設定</button></div>
+  <h4 style="margin:12px 0 0">這台裝置的排行榜</h4>${lbHtml(r.c)}</div>`;
+  const c=r.c,n=r.n;RC=null;
+  $("rcCopy").onclick=async()=>{try{await navigator.clipboard.writeText(code);toast("已複製成績碼")}catch{$("rcCodeOut").select()}};
+  $("rcAgain").onclick=()=>raceStart(n,c);$("rcNext").onclick=()=>{store.set("sp.raceName","");raceSetup()};$("rcBack2").onclick=()=>{$("run").hidden=true;$("setup").hidden=false}}
+function raceJudge(){$("run").innerHTML=`<div class="res race"><h3 style="margin:0">裁判：成績碼排名</h3><p class="note">把每個人的成績碼貼在下面，一行一個（直接整段貼上也可以），按「排名」。被改過的成績碼會標出來。</p>
+  <textarea id="jdIn" rows="8"></textarea><div class="row"><button class="btn" id="jdGo">排名</button><button class="btn alt" id="jdBack">回比賽</button></div><div id="jdOut"></div></div>`;
+  $("jdBack").onclick=raceSetup;
+  $("jdGo").onclick=()=>{const parts=$("jdIn").value.split(/\s+/).filter(Boolean);let bad=0;const by={};
+    for(const p of parts){const o=readResult(p);if(!o){bad++;continue}(by[o.c]=by[o.c]||[]).push(o)}
+    $("jdOut").innerHTML=(bad?`<p class="note" style="color:#e5534b">有 ${bad} 個成績碼看不懂或被改過，沒有算進排名。</p>`:"")+(Object.keys(by).length?Object.entries(by).map(([c,rs])=>{const seen={};const best=rs.sort((a,b)=>a.t-b.t).filter(r=>{const k=r.n;if(seen[k])return false;return seen[k]=1});
+      return`<h4 style="margin:12px 0 0">比賽碼 ${esc(c)}（${best.length} 人）</h4><table class="rtab"><tr><th>名次</th><th>名字</th><th>時間</th><th>錯</th><th>提示</th></tr>${best.map((r,i)=>`<tr><td>${i+1}</td><td>${esc(r.n)}</td><td>${fmtS(r.t)}</td><td>${r.e}</td><td>${r.h}</td></tr>`).join("")}</table>`}).join(""):'<p class="note">還沒有可以排名的成績碼。</p>')}}
+$("goRace").onclick=raceSetup;
+/* daily gem for opening the game */
+if(store.get("sp.gemDay","")!==today()){store.set("sp.gemDay",today());setTimeout(()=>addGem(1,"今天第一次來玩"),1500)}
 
 if(store.get("sp.debug",0))window.__g={get M(){return M},move,get D(){return D},reward,W,earnNote,pickWord,dailyGroups,G,startIsland,islandMap,shop,collected,todayTasks,taskLog,get mode(){return mode}};
 /* tabs */
