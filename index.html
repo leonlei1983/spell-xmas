@@ -161,6 +161,14 @@ header.slim{padding-top:14px}header.slim p{display:none}header.slim h1{font-size
 .shop.pets{grid-template-columns:repeat(3,minmax(0,1fr))}
 .shop button[aria-pressed=true]{border-color:#e0592a;border-width:3px}
 .pst{display:block;color:#e0a400;letter-spacing:1px;font-size:13px}.pel{display:block;font-size:12px;color:#51604f}
+.eic{vertical-align:middle;flex:none}.eli{display:flex;align-items:center;gap:2px;font-size:11px}.rec{display:block;color:#b8430f;font-weight:800;font-size:12px}
+.elchart{background:#f6f9f7;border:2px solid #dce6df;border-radius:12px;padding:4px 6px;color:#51604f;display:grid;gap:2px}.elrow2{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:1px 3px;font-size:12px}
+.elrow2 em{font-style:normal;font-size:11px;color:#c25a00;font-weight:800}.elrow2 .ei{display:inline-flex;flex-direction:column;align-items:center;line-height:1}.elrow2 small{font-size:11px}
+.elrow{display:flex;align-items:center;flex-wrap:wrap;justify-content:center;gap:4px 8px;font-weight:700;margin:0 0 4px}.elrow .adv,.note.adv{color:#b8430f;font-weight:800}
+.exk{position:relative;width:100%;max-width:520px}.exkb{display:flex!important;align-items:center;gap:10px;width:100%;text-align:left;min-height:56px}.exkb img{flex:none}.exkb .exkn{flex:1}.exkb .exkc{font-weight:800;color:#2a5a46;white-space:nowrap}
+.expop{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:5;background:#fff;color:#1c2a23;border:2px solid #c9d6cf;border-radius:14px;box-shadow:0 10px 30px #0004;max-height:min(60vh,440px);overflow:auto;padding:8px;text-align:left}
+.expop h4{margin:8px 0 4px;font-size:14px;color:#8a5a00}.expop h4:first-child{margin-top:0}.exgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:6px}
+.excell{border:2px solid #c9d6cf;background:#fff;border-radius:12px;padding:4px 2px;min-width:64px;min-height:64px;color:#1c2a23;font-size:12px;display:grid;justify-items:center;gap:0}.excell b{font-size:13px}.excell[aria-pressed=true]{border-color:#e0592a;border-width:3px}.excell .own{color:#18794e;font-weight:800}
 .dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:3px;border:1.5px solid #3a2c33;vertical-align:middle}
 .scr.big.tall{height:clamp(470px,74vh,660px)}
 .gmeta{font-size:15px}.gm{display:grid;place-items:center}.gm svg{height:104px;width:auto}
@@ -240,7 +248,8 @@ header.slim{padding-top:14px}header.slim p{display:none}header.slim h1{font-size
 <li>金幣有加成也有減少：換不同類別、補答錯過的字、聽力題會多給；同一個字一天只有前 2 次有金幣，同一類賺太多會減半。多練不同的字最划算。</li>
 <li>探險時按「答題擲骰子」：答對擲骰子走點數步，答錯只能走 1 步。走路可以按方向鍵、在地圖上滑動，或直接點角色旁邊想去的方向。</li>
 <li>小怪物考短字、大怪物考長字，你答錯過的字會變成怪物再出現。答錯怪物就停在原地。</li>
-<li>按「去探險」選一座島。15 類單字就是 15 座島，島上只考那一類的字。</li>
+<li>怪物和島主有屬性（火、水、風、雷、土、光、暗），每座島的怪物大多是那座島的主要屬性。相剋：火剋風、風剋土、土剋雷、雷剋水、水剋火；光和暗互相剋制。寵物的屬性剋制怪物時，答對金幣 ×1.5，打倒小怪物或大怪物還多走 1 步。被剋制不會扣任何東西，只是沒有加成；原色寵物沒有相剋。</li>
+<li>按「去探險」選一座島，再選「帶誰出門」：標「推薦」的寵物就是剋制這座島怪物的。15 類單字就是 15 座島，島上只考那一類的字。</li>
 <li>一座島的字收服 80%，島主就會醒來站在出口。島主會考你還沒收服的字，全部答對才打得倒；答錯扣 1 顆愛心，愛心用完回到起點。打倒島主就解放這座島。</li>
 <li>15 座島都解放後，最終島開啟：最終魔王從 150 個字隨機考 15 個，只有 3 顆愛心。打倒牠就破關，拿到破關皇冠。</li>
 <li>地圖上的「？」格：可能是傳送門（拼對往出口跳）、小商人（拼對送蘋果）、下雨（少走 1 步）或幸運星。</li>
@@ -636,8 +645,8 @@ penguin:(s)=>wrap(`
  ${cheeks(68,132,118)}
  <path d="M74 176 l-8 8 h18z M126 176 l8 8 h-18z" fill="#ffb03a" ${S(3.5)}/>`)
 };
-P.monster=(s)=>wrap(`
- <path d="M40 150 C14 150 14 112 40 108 C36 78 70 62 92 78 C104 54 146 58 148 90 C176 88 186 128 162 146 C160 156 150 160 140 160 L58 160 C48 160 42 156 40 150Z" fill="#8f86a8" ${S()}/>
+P.monster=(s,p)=>wrap(`
+ <path d="M40 150 C14 150 14 112 40 108 C36 78 70 62 92 78 C104 54 146 58 148 90 C176 88 186 128 162 146 C160 156 150 160 140 160 L58 160 C48 160 42 156 40 150Z" fill="${p?p.m:'#8f86a8'}" ${S()}/>
  <path d="M70 104 L92 112 M130 104 L108 112" ${S(6)}/>
  <circle cx="84" cy="122" r="${s?2:7}" fill="${O}"/><circle cx="116" cy="122" r="${s?2:7}" fill="${O}"/>
  <path d="M88 142 q12 -10 24 0" fill="none" ${S(4)}/>
@@ -646,19 +655,62 @@ P.chest=()=>wrap(`
  <path d="M34 92 C34 60 166 60 166 92Z" fill="#d98b4a" ${S()}/>
  <rect x="34" y="92" width="132" height="70" rx="8" fill="#c0723a" ${S()}/>
  <path d="M34 108 H166" ${S(4)}/><rect x="88" y="96" width="24" height="30" rx="5" fill="#ffd94a" ${S(4)}/><circle cx="100" cy="110" r="3.5" fill="${O}"/>`);
-P.monster2=(s)=>wrap(`
+P.monster2=(s,p)=>wrap(`
  <path d="M58 52 L66 24 L80 50Z M142 52 L134 24 L120 50Z" fill="#ffd94a" ${S(4)}/>
- <path d="M34 156 C4 156 4 112 34 106 C30 70 68 50 94 68 C108 38 156 44 158 82 C190 80 200 128 172 150 C170 162 158 168 146 168 L52 168 C42 168 36 164 34 156Z" fill="#6c5a92" ${S()}/>
+ <path d="M34 156 C4 156 4 112 34 106 C30 70 68 50 94 68 C108 38 156 44 158 82 C190 80 200 128 172 150 C170 162 158 168 146 168 L52 168 C42 168 36 164 34 156Z" fill="${p?p.d:'#6c5a92'}" ${S()}/>
  <path d="M66 104 L92 114 M134 104 L108 114" ${S(7)}/>
  <circle cx="82" cy="126" r="${s?2:8}" fill="#ffe14d" ${S(3)}/><circle cx="118" cy="126" r="${s?2:8}" fill="#ffe14d" ${S(3)}/>
  <path d="M84 148 l8 -6 8 6 8 -6 8 6" fill="none" ${S(4)}/>`);
-P.boss=(s)=>wrap(`
+P.boss=(s,p)=>wrap(`
  <path d="M62 50 L72 20 L88 40 L100 14 L112 40 L128 20 L138 50Z" fill="#ffd94a" ${S(4)}/><circle cx="100" cy="30" r="5" fill="#ff6b8a"/>
- <path d="M28 160 C-4 160 -2 110 30 102 C24 62 70 42 98 60 C114 30 168 38 168 80 C200 78 206 132 176 154 C174 166 160 174 146 174 L48 174 C36 174 30 168 28 160Z" fill="#3f3560" ${S()}/>
+ <path d="M28 160 C-4 160 -2 110 30 102 C24 62 70 42 98 60 C114 30 168 38 168 80 C200 78 206 132 176 154 C174 166 160 174 146 174 L48 174 C36 174 30 168 28 160Z" fill="${p?p.d:'#3f3560'}" ${S()}/>
  <path d="M58 100 L90 114 M142 100 L110 114" ${S(8)}/>
  <circle cx="80" cy="126" r="${s?2:9}" fill="#ff5a6e" ${S(3)}/><circle cx="120" cy="126" r="${s?2:9}" fill="#ff5a6e" ${S(3)}/>
  <path d="M76 152 q24 -14 48 0" fill="none" ${S(5)}/>
  <path d="M178 70 l-12 22 h14 l-10 20 M24 70 l12 22 h-14 l10 20" fill="none" stroke="#ffd94a" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>`);
+/* 4 original small monsters (round, eyes low, small mouth; "bad" = puffed cheeks + brows, no fangs) */
+const mBrow=(y=108)=>`<path d="M64 ${y} L90 ${y+10} M136 ${y} L110 ${y+10}" ${S(5)}/>`;
+P.mSnow=(s,p)=>wrap(`
+ <ellipse cx="44" cy="130" rx="14" ry="10" fill="${p?p.d:'#cfe6f7'}" ${S()}/><ellipse cx="156" cy="130" rx="14" ry="10" fill="${p?p.d:'#cfe6f7'}" ${S()}/>
+ <circle cx="100" cy="114" r="54" fill="${p?p.m:'#e6f4ff'}" ${S()}/>
+ <path d="M62 94 C68 80 82 70 98 68" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" opacity=".85"/>
+ <path d="M80 64 q20 -16 40 0 q-20 8 -40 0Z" fill="${p?p.l:'#fff'}" ${S(4)}/>
+ ${mBrow(108)}
+ ${s?eyesShut(80,120,128):eyesOpen(80,120,128,O,6,7.5)}
+ <circle cx="70" cy="148" r="9" fill="${p?p.l:'#fff'}" ${S(3)}/><circle cx="130" cy="148" r="9" fill="${p?p.l:'#fff'}" ${S(3)}/>
+ <path d="M92 152 q8 -6 16 0" fill="none" ${S(4)}/>
+ <circle cx="60" cy="100" r="3" fill="#fff"/><circle cx="142" cy="96" r="3" fill="#fff"/><circle cx="110" cy="84" r="2.5" fill="#fff"/>`);
+P.mPump=(s,p)=>{const c=p?p.m:'#f5a04a',c2=p?p.d:'#e0822a';return wrap(`
+ <ellipse cx="66" cy="124" rx="38" ry="44" fill="${c}" ${S()}/><ellipse cx="134" cy="124" rx="38" ry="44" fill="${c}" ${S()}/>
+ <ellipse cx="100" cy="122" rx="36" ry="48" fill="${c}" ${S()}/>
+ <path d="M68 84 C60 104 60 142 68 166 M132 84 C140 104 140 142 132 166" fill="none" stroke="${c2}" stroke-width="4" stroke-linecap="round"/>
+ <path d="M96 76 C94 60 100 50 112 48 L116 56 C108 58 106 66 106 76Z" fill="#7a5a2f" ${S(4)}/>
+ <path d="M106 62 C120 52 134 56 136 66 C124 68 114 68 106 62Z" fill="#6fbf73" ${S(3)}/>
+ ${mBrow(106)}
+ ${s?eyesShut(78,122,128):eyesOpen(78,122,128,O,6,7.5)}
+ <circle cx="62" cy="148" r="9" fill="${p?p.l:'#ffd9a0'}" ${S(3)}/><circle cx="138" cy="148" r="9" fill="${p?p.l:'#ffd9a0'}" ${S(3)}/>
+ <path d="M91 152 q9 -7 18 0" fill="none" ${S(4)}/>`)};
+P.mYarn=(s,p)=>{const c=p?p.m:'#ff9fb8',d=p?p.d:'#e0708f';return wrap(`
+ <path d="M138 152 C172 150 182 176 152 176 C136 176 138 164 150 166" fill="none" stroke="${O}" stroke-width="11" stroke-linecap="round"/><path d="M138 152 C172 150 182 176 152 176 C136 176 138 164 150 166" fill="none" stroke="${c}" stroke-width="5.5" stroke-linecap="round"/>
+ <clipPath id="yc"><circle cx="100" cy="114" r="52"/></clipPath>
+ <circle cx="100" cy="114" r="52" fill="${c}"/>
+ <g clip-path="url(#yc)" fill="none" stroke="${d}" stroke-width="4.5" stroke-linecap="round"><path d="M40 88 C70 72 130 76 164 98"/><path d="M36 108 C70 94 134 96 168 120"/><path d="M44 140 C76 126 126 128 160 148"/><path d="M60 64 C90 96 102 136 94 172"/><path d="M130 62 C150 90 150 130 138 168"/></g>
+ <ellipse cx="100" cy="130" rx="38" ry="26" fill="${p?p.l:'#ffe3ea'}"/>
+ <circle cx="100" cy="114" r="52" fill="none" ${S()}/>
+ ${mBrow(110)}
+ ${s?eyesShut(80,120,130):eyesOpen(80,120,130,O,6,7.5)}
+ <circle cx="68" cy="148" r="8" fill="${c}" ${S(3)}/><circle cx="132" cy="148" r="8" fill="${c}" ${S(3)}/>
+ <path d="M93 152 q7 -6 14 0" fill="none" ${S(4)}/>`)};
+P.mCookie=(s,p)=>{const c=p?p.m:'#d99a5b',d=p?p.d:'#b9763c',r1=x=>Math.round(x*10)/10;
+ const B=Array.from({length:12},(_,i)=>{const a=i*Math.PI/6;return[r1(100+46*Math.cos(a)),r1(114+46*Math.sin(a))]});
+ const dots=Array.from({length:7},(_,i)=>{const a=(200+i*23.3)*Math.PI/180;return[r1(100+36*Math.cos(a)),r1(114+36*Math.sin(a))]});
+ return wrap(`${B.map(([x,y])=>`<circle cx="${x}" cy="${y}" r="13" fill="${c}" ${S()}/>`).join("")}${B.map(([x,y])=>`<circle cx="${x}" cy="${y}" r="13" fill="${c}"/>`).join("")}<circle cx="100" cy="114" r="46" fill="${c}"/>
+ <circle cx="100" cy="114" r="40" fill="none" stroke="${d}" stroke-width="3" stroke-dasharray="2 7" stroke-linecap="round"/>
+ ${dots.map(([x,y])=>`<circle cx="${x}" cy="${y}" r="4" fill="${p?p.l:'#fff'}" ${S(2)}/>`).join("")}
+ ${mBrow(108)}
+ ${s?eyesShut(80,120,128):eyesOpen(80,120,128,O,6,7.5)}
+ <circle cx="68" cy="146" r="8" fill="${p?p.l:'#fff'}" ${S(3)}/><circle cx="132" cy="146" r="8" fill="${p?p.l:'#fff'}" ${S(3)}/>
+ <path d="M92 150 q8 -6 16 0" fill="none" ${S(4)}/>`)};
 P.qmark=()=>wrap(`<rect x="46" y="66" width="108" height="104" rx="20" fill="#ffd94a" ${S()}/><path d="M80 104 C80 80 122 80 122 102 C122 118 100 118 100 134" fill="none" ${S(11)}/><circle cx="100" cy="152" r="7.5" fill="${O}"/>`);
 const ANCH={slime:[100,72,122],cat:[100,46,97],dog:[102,42,98],bunny:[100,56,102],penguin:[100,40,98]};
 const heart=(x,y,r)=>`<path d="M${x} ${y+r} C${x-r*1.6} ${y} ${x-r} ${y-r*1.1} ${x} ${y-r*.3} C${x+r} ${y-r*1.1} ${x+r*1.6} ${y} ${x} ${y+r}Z" fill="#ff7fb0" ${S(3)}/>`;
@@ -976,13 +1028,14 @@ Object.assign(ACC,{
  lights:(c,y)=>{const p=[c-108,y+96,c-92,y-98,c+92,y-98,c+108,y+96],cs=["#ff5a6e","#ffe27a","#6fd6a8","#7fc8ff","#ff9fe0"];let b="";for(let i=1;i<12;i++){const[x,v]=nAt(...p,i/12);b+=`<ellipse cx="${nF(x)}" cy="${nF(v+7)}" rx="5.5" ry="7.5" fill="${cs[i%5]}" ${S(2.5)}/><rect x="${nF(x-3)}" y="${nF(v-1)}" width="6" height="4" fill="#556"/>`}return `<path d="M${p[0]} ${p[1]} C${p[2]} ${p[3]} ${p[4]} ${p[5]} ${p[6]} ${p[7]}" fill="none" stroke="#2f6b4a" stroke-width="3.5"/>`+b},
  snowhalo:(c,y,e)=>{e=Math.min(e,106);let b=`<circle cx="${c}" cy="${e}" r="94" fill="#cfeeff" opacity=".45"/><circle cx="${c}" cy="${e}" r="76" fill="#fff" opacity=".35"/>`;for(let i=0;i<10;i++){const a=(i*36-90)*Math.PI/180;b+=nFlake(nF(c+86*Math.cos(a)),nF(e-6+82*Math.sin(a)),i%2?6:9)}return b}
 });
+ACC.mcrown=()=>`<g transform="rotate(-14 70 56)"><path d="M52 70 L54 44 L63 57 L70 40 L77 57 L86 44 L88 70Z" fill="#ffd94a" ${S(3.5)}/><circle cx="70" cy="52" r="3" fill="#ff6b8a"/></g>`;
 const inner=s=>s.slice(s.indexOf(">")+1,s.lastIndexOf("</svg>"));
 const wrapBig=b=>`<svg xmlns="http://www.w3.org/2000/svg" viewBox="-15 -30 230 230">${b}</svg>`;
 /* 取代原本的 `return (key,shut)=>{...};`。差別：
    1. key 可帶 @屬性（fox@fire），把 EL[屬性].pal 傳給寵物函式；舊寵物會忽略色盤，只多一個屬性標記
    2. 新 slot "neck"：畫在臉部配件與帽子之前；位置用 ANCH 第 4 格，沒有就用眼睛 y+46
    3. 畫的順序：fx（身體後）→ 寵物 → neck → face → hat → 屬性標記 */
-return (key,shut)=>{const[base,...mods]=key.split("+");const[bk0,c1,c2]=base.split("|");const[bk,el]=bk0.split("@");const E=EL[el];
+const F=(key,shut)=>{const[base,...mods]=key.split("+");const[bk0,c1,c2]=base.split("|");const[bk,el]=bk0.split("@");const E=EL[el];
   let svg=(P[bk]||P.slime)(!!shut,E?E.pal:undefined);
   if(c1)svg=svg.split(bk==="boss"?"#3f3560":bk==="monster2"?"#6c5a92":"#8f86a8").join("#"+c1);
   if(c2)svg=svg.split("#ffd94a").join("#"+c2);
@@ -991,6 +1044,8 @@ return (key,shut)=>{const[base,...mods]=key.split("+");const[bk0,c1,c2]=base.spl
   for(const m of mods){const[sl,id]=m.split(":");const f=ACC[id];if(!f)continue;const s=f(a[0],a[1],a[2],n);if(sl==="fx")back+=s;else if(sl==="face")face+=s;else if(sl==="neck")neck+=s;else hat+=s}
   const mp=MKAT[bk]||[a[0]-68,170],mk=E?`<g id="g-mark" data-pivot="${mp[0]},${mp[1]}">${E.mark(...mp)}</g>`:"";
   return ANCH[bk]?wrapBig(back+inner(svg)+neck+face+hat+mk):wrap(back+inner(svg)+neck+face+hat+mk)};
+F.icon=(el,z=28)=>{const E=EL[el];return E?`<svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 44 44" width="${z}" height="${z}" class="eic" aria-hidden="true">${E.mark(20,22)}</svg>`:""};
+return F;
 })();
 /* [中文名, 星級, 預設屬性] — 預設屬性＝這隻最適合的屬性，抽卡時可用來加權（可選） */
 const PET_INFO={
@@ -1060,7 +1115,8 @@ function reward(x,base,opt={}){const e=earnLog(),c=e.w[x.w]||0,gc=e.g[x.g]||0;le
     if(opt.listen){mul*=1.5;tags.push("聽力 ×1.5")}
     if(dailyGroups().includes(x.g)){mul*=2;tags.push("今日加成 ×2")}}
   if(dailyGroups().includes(x.g))taskInc("bonus");
-  mul=Math.min(mul,3);const n=Math.round(base*mul);e.w[x.w]=c+1;e.g[x.g]=gc+n;e.sum+=n;store.set("sp.earn",e);
+  mul=Math.min(mul,3);if(opt.el&&mul>0){mul*=1.5;tags.push("屬性剋制 ×1.5")} /* 相剋 ×1.5 在 3 倍上限之外再乘 */
+  const n=Math.round(base*mul);e.w[x.w]=c+1;e.g[x.g]=gc+n;e.sum+=n;store.set("sp.earn",e);
   return{n,why:tags.join("、")}}
 function earnNote(){const e=earnLog();const top=Object.entries(e.g).sort((a,b)=>b[1]-a[1]).slice(0,3).filter(x=>x[1]>0).map(([g,n])=>`${GROUPS[g]?.[0]||g} ${n}`).join("、");
   return `今天已賺 ${e.sum} 金幣${top?"（"+top+"）":""}`}
@@ -1138,8 +1194,8 @@ function build3d(){
   const star=new T.Mesh(new T.OctahedronGeometry(.3),std(0xffd94a,{emissive:0xffb000,emissiveIntensity:.6,roughness:.4,flatShading:true}));star.position.set(o+M.ex,.6,o+M.ey);star.castShadow=true;g.add(star);D.star=star;
   const glow=new T.Mesh(new T.CircleGeometry(.42,24),new T.MeshBasicMaterial({color:0xffe27a,transparent:true,opacity:.55,depthWrite:false}));glow.rotation.x=-Math.PI/2;glow.position.set(o+M.ex,.04,o+M.ey);g.add(glow);
   /* paper stickers */
-  D.things={};for(const[k,v]of Object.entries(M.things)){const[x,y]=k.split(",").map(Number);const s=spr(v==="m"?"monster|"+TH[7]:v==="M"?"monster2|"+TH[7]:v==="q"?"qmark":"chest",v==="m"?1.2:v==="M"?1.6:v==="q"?.95:1.05);s.position.set(o+x,.04,o+y);const b=blob(.3);b.position.set(o+x,.03,o+y);g.add(s,b);D.things[k]=[s,b,0]}
-  if(M.boss>0||!M.awake&&!M.cleared){const bk=bossKey(M.isl),bs=spr(bk,M.isl==="Z"?2.7:2.1);if(!M.awake)bs.material.map=tex(bk,true);bs.position.set(o+M.ex,.04,o+M.ey);const bb=blob(.5);bb.position.set(o+M.ex,.03,o+M.ey);g.add(bs,bb);D.things.boss=[bs,bb,0];star.visible=false}
+  D.things={};for(const[k,v]of Object.entries(M.things)){const[x,y]=k.split(",").map(Number);const mi=M.mon&&M.mon[k],s=spr(mi&&(v==="m"||v==="M")?monKey(mi,v==="M"):v==="m"?"monster|"+TH[7]:v==="M"?"monster2|"+TH[7]:v==="q"?"qmark":"chest",v==="m"?1.2:v==="M"?1.6:v==="q"?.95:1.05);s.position.set(o+x,.04,o+y);const b=blob(.3);b.position.set(o+x,.03,o+y);g.add(s,b);D.things[k]=[s,b,0]}
+  if(M.boss>0||!M.awake&&!M.cleared){const bk=bossKey(M.isl,M.bossEl),bs=spr(bk,M.isl==="Z"?2.7:2.1);if(!M.awake)bs.material.map=tex(bk,true);bs.position.set(o+M.ex,.04,o+M.ey);const bb=blob(.5);bb.position.set(o+M.ex,.03,o+M.ey);g.add(bs,bb);D.things.boss=[bs,bb,0];star.visible=false}
   const pk=dressKey(curKey(),wearMods());D.pet=spr(pk,1.55);D.petK=pk;D.petB=blob(.32);g.add(D.pet,D.petB);D.vx=M.px;D.vy=M.py;
   D.sun.position.set(-W*.35,14,W*.45);D.sun.target.position.set(0,0,0);Object.assign(D.sun.shadow.camera,{left:-W,right:W,top:W,bottom:-W});D.sun.shadow.camera.updateProjectionMatrix();
   R.shadowMap.needsUpdate=true; /* shadows rendered once: the scene does not move */
@@ -1259,18 +1315,50 @@ const ISLE={A:["人物島",0x9ccf7a,0xf3e2b8,.37,"house",.03,"b5523b","c9876b"],
  M:["時光島",0xe8d39a,0xfaf0d6,.13,"rock",.1,"8e6b1f","c4a35a"],N:["形容島",0xa9d6c9,0xf0f7f3,.47,"tree",.08,"1f7a7a","6ab0b0"],
  O:["魔法島",0x9b8fd6,0xece8fb,.7,"crystal",.82,"3a1f6b","8a6ad0"],Z:["最終島",0xe8c95a,0xfff4d0,.12,"crystal",.13,"1c1530","5a4a7a"]};
 const isleName=g=>ISLE[g]?.[0]||"";
+/* ---- 屬性相剋：火剋風、風剋土、土剋雷、雷剋水、水剋火；光暗互剋。被剋不扣東西，原色寵物（el===""）沒有相剋 ---- */
+const BEATS={fire:"wind",wind:"earth",earth:"thunder",thunder:"water",water:"fire",light:"dark",dark:"light"};
+const EL_ALL=["fire","water","wind","thunder","earth","dark","light"];
+const beats=(a,b)=>!!a&&!!b&&BEATS[a]===b;
+/* 每座島的主要屬性（島主＝第一個）；最終島全屬性隨機，最終魔王是光或暗 */
+const ISLE_EL={A:["light","earth"],B:["earth","water"],C:["fire","earth"],D:["wind","earth"],E:["thunder","dark"],F:["water","fire"],G:["thunder"],H:["water","light"],
+ I:["wind","thunder"],J:["light","wind"],K:["earth","dark"],L:["fire","wind"],M:["dark","light"],N:["water","wind"],O:["dark","thunder"],Z:[]};
+/* 6 種怪物外型：monster 雲團、monster2 小角怪、mSnow 雪球、mPump 南瓜燈、mYarn 毛線球、mCookie 薑餅；每座島固定 2～3 種 */
+const MON_ALL=["monster","monster2","mSnow","mPump","mYarn","mCookie"];
+const MON_SHAPES={A:["mYarn","monster","mCookie"],B:["mSnow","monster","mYarn"],C:["mCookie","mPump","monster2"],D:["mPump","monster","mSnow"],E:["monster2","mSnow","monster"],F:["mYarn","mCookie","mPump"],
+ G:["monster2","mSnow"],H:["mYarn","mCookie","monster"],I:["monster","mSnow","mPump"],J:["mCookie","monster2","mYarn"],K:["monster2","mPump"],L:["mPump","monster2","mYarn"],
+ M:["mSnow","monster","mCookie"],N:["mSnow","mYarn","monster2"],O:["monster2","mPump","mCookie"],Z:MON_ALL};
+const pickOf=(a,rnd)=>a[Math.floor(rnd()*a.length)];
+function monEl(isl,rnd=Math.random){const ps=ISLE_EL[isl]||[];return ps.length&&rnd()<.7?pickOf(ps,rnd):pickOf(EL_ALL,rnd)}
+function monShape(isl,rnd=Math.random){return pickOf(MON_SHAPES[isl]||MON_ALL,rnd)}
+const monKey=(m,big)=>m.sh+(m.el&&ELEM_INFO[m.el]?"@"+m.el:"")+(big?"+hat:mcrown":"");
+function chartHtml(){const ch=["fire","wind","earth","thunder","water"],ei=e=>`<span class="ei">${PET_SVG.icon(e,26)}<small>${ELEM_INFO[e][0]}</small></span>`;
+  return `<div class="elchart"><div class="elrow2">${ch.map(ei).join("<em>剋</em>")}<em>剋</em>${ei("fire")}</div><div class="elrow2">${ei("light")}<em>剋</em>${ei("dark")}<em>、</em>${ei("dark")}<em>剋</em>${ei("light")}<small>（光暗互剋）</small></div></div>`}
 const groupWords=g=>g==="Z"?W:W.filter(x=>x.g===g);
 function collected(g){const d=store.get("sp.dex",{});return groupWords(g).filter(x=>(d[x.w]||0)>=3).length}
 function bossAwake(g){return g==="Z"||collected(g)>=Math.ceil(groupWords(g).length*.8)}
-function bossKey(g){const t=ISLE[g];return g==="Z"?"boss|1c1530|ffd94a+fx:aura":"boss|"+t[6]+"|ffd94a"}
+function bossKey(g,el){const t=ISLE[g],e=el&&ELEM_INFO[el]?"@"+el:"";return g==="Z"?"boss"+e+"|1c1530|ffd94a+fx:aura":"boss"+e+"|"+t[6]+"|ffd94a"}
 function islandMap(){
   const ks=Object.keys(GROUPS),daily=dailyGroups(),n=G.clr.length;
-  overlay(`<h3>選一座島探險　已解放 ${n} / 15</h3><p class="note" style="margin:0">每座島只考那一類的字。收服 80% 的字，島主就會醒來；打倒島主就解放這座島。</p>
+  overlay(`<h3>選一座島探險　已解放 ${n} / 15</h3><p class="note" style="margin:0">每座島只考那一類的字。收服 80% 的字，島主就會醒來；打倒島主就解放這座島。島名下的圖示是怪物的主要屬性。</p>${chartHtml()}
    <div class="isles">${ks.map(g=>{const c=collected(g),t=groupWords(g).length,done=G.clr.includes(g),aw=!done&&bossAwake(g);
-     return `<button data-i="${g}" class="${done?"done":""}" style="--ic:#${ISLE[g][6]}">${daily.includes(g)?'<span class="x2">×2</span>':""}<b>${isleName(g)}</b><span>${esc(GROUPS[g][0])}</span><span>收服 ${c}/${t}</span><span class="st">${done?"✓ 已解放":aw?"島主醒了！":"島主睡覺中"}</span></button>`}).join("")}
-     <button data-i="Z" class="fin" ${n<15?"disabled":""}><b>最終島</b><span>${n<15?`解放 15 座島後開啟（還差 ${15-n} 座）`:G.won?"✓ 已破關，可以再挑戰":"最終魔王在等你！"}</span></button></div>
+     return `<button data-i="${g}" class="${done?"done":""}" style="--ic:#${ISLE[g][6]}">${daily.includes(g)?'<span class="x2">×2</span>':""}<b>${isleName(g)}</b><span>${esc(GROUPS[g][0])}</span><span>收服 ${c}/${t}</span><span class="eli">${(ISLE_EL[g]||[]).map(e=>PET_SVG.icon(e,22)).join("")}</span><span class="st">${done?"✓ 已解放":aw?"島主醒了！":"島主睡覺中"}</span></button>`}).join("")}
+     <button data-i="Z" class="fin" ${n<15?"disabled":""}><b>最終島</b><span>${n<15?`解放 15 座島後開啟（還差 ${15-n} 座）`:G.won?"✓ 已破關，可以再挑戰":"最終魔王在等你！"}</span><span class="eli">怪物全屬性　魔王：${PET_SVG.icon("light",22)}或${PET_SVG.icon("dark",22)}</span></button></div>
    <div class="row"><button class="gbtn lt" id="iX">關閉</button></div>`);
-  $("gov").onclick=e=>{const b=e.target.closest("[data-i]");if(b&&!b.disabled){G.isl=b.dataset.i;gsave();closeOv();$("gov").onclick=null;startIsland()}if(e.target.id==="iX"){closeOv();$("gov").onclick=null}};
+  $("gov").onclick=e=>{const b=e.target.closest("[data-i]");if(b&&!b.disabled){bringPet(b.dataset.i);return}if(e.target.id==="iX"){closeOv();$("gov").onclick=null}};
+}
+function bringPet(g){
+  const ps=ISLE_EL[g]||[],list=petList(),cur=curKey();let k=cur;
+  const why=id=>{const e=id.split("@")[1];return e?ps.find(p=>beats(e,p)):""};
+  const ord=[...list.filter(id=>why(id)),...list.filter(id=>!why(id))];
+  overlay(`<h3>帶誰出門？</h3><p class="note" style="margin:0">${isleName(g)}的怪物${ps.length?"大多是"+ps.map(e=>PET_SVG.icon(e,20)+ELEM_INFO[e][0]).join("、")+"屬性":"每種屬性都有"}。標「推薦」的寵物屬性剋制牠們：答對金幣 ×1.5，打倒怪物多走 1 步。</p>${chartHtml()}
+   <div class="row"><button class="gbtn" id="bGo">就帶現在這隻</button><button class="gbtn lt" id="bX">回島嶼地圖</button></div>
+   <div class="shop pets">${ord.map(id=>{const[b,e]=id.split("@"),el=e?ELEM_INFO[e]:null,w=why(id);return `<button data-k="${id}" aria-pressed="${id===k}"><canvas class="mini" width="120" height="96"></canvas><b>${PETS[b][0]}</b><span class="pst">${stars(petStar(b))}</span><span class="pel">${el?`<i class="dot" style="background:${el[1]}"></i>${el[0]}屬性`:"原色"}</span>${w?`<span class="rec">推薦（剋制${ELEM_INFO[w][0]}）</span>`:""}</button>`}).join("")}</div>`,true);
+  const minis=()=>{const keep=gx;document.querySelectorAll("#gov [data-k]").forEach(b=>{const cv=b.querySelector("canvas");if(!cv)return;gx=cv.getContext("2d");gx.clearRect(0,0,120,96);drawPet(60,62,1.3,0,true,b.dataset.k)});gx=keep};
+  whenLoaded(ord.map(id=>dressKey(id,wearMods())),()=>{if(document.querySelector("#gov canvas.mini"))minis()});minis();
+  $("gov").onclick=e=>{const b=e.target.closest("[data-k]");
+    if(b){k=b.dataset.k;document.querySelectorAll("#gov [data-k]").forEach(x=>x.setAttribute("aria-pressed",x===b));$("bGo").textContent=k===cur?"就帶現在這隻":"帶這隻出發";return}
+    if(e.target.id==="bX"){closeOv();$("gov").onclick=null;islandMap();return}
+    if(e.target.id==="bGo"){if(k!==cur){const[p,el]=k.split("@");G.pet=p;G.el=el||""}G.isl=g;gsave();closeOv();$("gov").onclick=null;hud();startIsland()}};
 }
 function startIsland(){try{newMaze();mode="maze";try{build3d()}catch(e){console.error(e);if(D&&D.R)D.R.domElement.remove();D=false}
   toast(`來到${isleName(M.isl)}！${M.isl==="Z"?"最終魔王在出口等你":M.cleared?"這座島已經解放了":M.awake?"島主醒著，在出口等你":"島主還在睡覺"}`)}catch(e){showErr("迷宮",e)}hud()}
@@ -1379,19 +1467,23 @@ function gacha(tab="egg"){
   $("gov").onclick=e=>{const t=e.target.closest("[data-ga]");if(t)return gacha(t.dataset.ga);const id=e.target.id;
     if((id==="gaG"||id==="gaC")&&!e.target.disabled){const r=gachaPull(kind,id==="gaG"?"gem":"coin");if(r)gachaReveal(r,tab)}
     if(id==="sX"){closeOv();$("gov").onclick=null}}}
+addEventListener("keydown",e=>{if(e.key!=="Escape")return;const p=$("exPop");if(p&&!p.hidden){p.hidden=true;const b=$("exKb");if(b)b.setAttribute("aria-expanded","false");e.stopPropagation()}});
 function exchangeScreen(meta,tabs){
   const ids=Object.keys(PET_INFO).sort((a,b)=>PET_INFO[a][1]-PET_INFO[b][1]),pk=EXS.id+"@"+EXS.el,own=G.pets.includes(pk),price=petPrice(EXS.id),short=Math.max(0,price-(G.frag||0));
   const accs=[...ACC_POOL].sort((a,b)=>accInfo(a).star-accInfo(b).star),sel=EXS.acc&&accInfo(EXS.acc)?EXS.acc:"",sa=sel?accInfo(sel):null,ashort=sa?Math.max(0,accPrice(sel)-(G.frag||0)):0,aown=sa&&G.own.includes(sel);
   overlay(`<h3>碎片兌換</h3>${meta}${tabs}${EXS.msg?`<p class="gpity" id="exMsg">${EXS.msg}</p>`:""}
-   <div class="exb"><b>換寵物</b><select id="exK">${ids.map(id=>`<option value="${id}" ${id===EXS.id?"selected":""}>${PET_INFO[id][0]} ${stars(PET_INFO[id][1])}（${petPrice(id)} 碎片）</option>`).join("")}</select>
+   <div class="exb"><b>換寵物</b><div class="exk"><button class="gbtn lt exkb" id="exKb" aria-expanded="false" aria-haspopup="true"><img src="${svgURL(EXS.id+"@"+EXS.el)}" width="44" height="44" alt=""><span class="exkn"><b>${PET_INFO[EXS.id][0]}</b> <span class="pst" style="display:inline">${stars(PET_INFO[EXS.id][1])}</span></span><span class="exkc">▼ 換一隻</span></button>
+   <div class="expop" id="exPop" hidden>${[1,2,3,4,5].map(s=>`<h4>${s}★　${EXC[s]} 碎片</h4><div class="exgrid">${ids.filter(id=>PET_INFO[id][1]===s).map(id=>`<button class="excell" data-exid="${id}" aria-pressed="${id===EXS.id}"><img src="${svgURL(id+"@"+EXS.el)}" width="56" height="56" alt=""><b>${PET_INFO[id][0]}</b><span>${petPrice(id)} 碎片</span>${G.pets.includes(id+"@"+EXS.el)?'<span class="own">已擁有</span>':""}</button>`).join("")}</div>`).join("")}</div></div>
    <div class="els">${elKeys.map(e=>`<button data-exel="${e}" aria-pressed="${e===EXS.el}"><i class="dot" style="background:${ELEM_INFO[e][1]}"></i>${ELEM_INFO[e][0]}</button>`).join("")}</div>
    <img src="${svgURL(pk)}" width="110" height="110" alt=""><button class="gbtn" id="exP" ${own||short?"disabled":""}>${own?"已經有了":short?`碎片不夠（還差 ${short}）`:`兌換（${price} 碎片）`}</button></div>
    <div class="exb"><b>換配件</b><p class="note" style="margin:0">點一個配件，再按兌換（價格是寵物的一半）。</p>
    <div class="shop">${accs.map(id=>{const a=accInfo(id),o=G.own.includes(id);return `<button data-exa="${id}" aria-pressed="${id===sel}" ${o?"disabled":""}><img src="${svgURL(curKey()+"+"+a.slot+":"+id)}" width="64" height="64" alt=""><b>${a.nm}</b><span class="pst">${stars(a.star)}</span>${o?"已擁有":accPrice(id)+" 碎片"}</button>`}).join("")}</div>
    <button class="gbtn" id="exA" ${!sa||aown||ashort?"disabled":""}>${!sa?"先點一個配件":aown?"已經有了":ashort?`碎片不夠（還差 ${ashort}）`:`兌換${sa.nm}（${accPrice(sel)} 碎片）`}</button></div>
    <div class="row"><button class="gbtn lt" id="sX">關閉</button></div>`,true);
-  $("exK").onchange=()=>{EXS.id=$("exK").value;EXS.msg="";gacha("ex")};
-  $("gov").onclick=e=>{const st=$("gov").scrollTop,re=()=>{gacha("ex");$("gov").scrollTop=st},id=e.target.id;
+  $("gov").onclick=e=>{const st=$("gov").scrollTop,re=()=>{gacha("ex");$("gov").scrollTop=st},id=e.target.id,pop=$("exPop");
+    if(e.target.closest("#exKb")){pop.hidden=!pop.hidden;$("exKb").setAttribute("aria-expanded",String(!pop.hidden));return}
+    const pc=e.target.closest("[data-exid]");if(pc){EXS.id=pc.dataset.exid;EXS.msg="";return re()}
+    if(pop&&!pop.hidden&&!e.target.closest("#exPop")){pop.hidden=true;$("exKb").setAttribute("aria-expanded","false");return}
     const t=e.target.closest("[data-ga]");if(t)return gacha(t.dataset.ga);
     const el=e.target.closest("[data-exel]");if(el){EXS.el=el.dataset.exel;EXS.msg="";return re()}
     const ac=e.target.closest("[data-exa]");if(ac&&!ac.disabled){EXS.acc=ac.dataset.exa;EXS.msg="";return re()}
@@ -1426,22 +1518,24 @@ function challenge(kind,key){
   const bossT=g==="Z"?`最終魔王！還要答對 ${M.bossQ.length} 題`:`${isleName(g)}的島主擋住出口！還要答對 ${M.bossQ.length} 題`;
   const title={m:"小怪物擋路！答對就能打倒牠",M:"大怪物出現了！這題比較長",c:"寶箱上了鎖，答對就能打開",d:"答對擲骰子，答錯只能走 1 步",b:bossT,t:"傳送門！拼對就往出口跳 6 格",s:"小商人：拼對送你一顆蘋果"}[kind];
   const peek=kind!=="b"&&skill(2),scare=kind==="m"&&skill(4);
-  overlay(`<h3>${title}</h3><div class="zh">${esc(x.zh)}</div><div class="note">${esc(x.pos)}　寫出英文單字</div><div class="hint en" id="gHint"></div>
+  const mi=(kind==="m"||kind==="M")&&M.mon?M.mon[key]:null,mel=kind==="b"?(M.bossEl||""):mi?mi.el:"",adv=beats(G.el,mel),
+   elLine=mel&&ELEM_INFO[mel]?`<div class="elrow">${PET_SVG.icon(mel,26)}<span>${ELEM_INFO[mel][0]}屬性${kind==="b"?"的島主":"的怪物"}</span>${adv?`<b class="adv">你的${ELEM_INFO[G.el][0]}屬性剋制牠！金幣 ×1.5${kind==="b"?"":"，答對多走 1 步"}</b>`:""}</div>`:"";
+  overlay(`<h3>${title}</h3>${elLine}<div class="zh">${esc(x.zh)}</div><div class="note">${esc(x.pos)}　寫出英文單字</div><div class="hint en" id="gHint"></div>
    <input id="gA" class="en" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done"><div id="gR"></div>
    <div class="row"><button class="gbtn" id="gOk">送出</button><button class="gbtn lt" id="gSay">聽發音</button>${peek?'<button class="gbtn lt" id="gPeek">偷看 ⚡</button>':""}${scare?'<button class="gbtn lt" id="gScare">嚇跑 ⚡</button>':""}${kind==="d"||kind==="b"?"":'<button class="gbtn lt" id="gNo">先離開</button>'}</div>`);
   const a=$("gA");a.focus();let done=false,ok=false,peeked=false,bonus="";askT=Date.now();askHint=false;
   const fin=()=>{closeOv();$("gov").onclick=null;if(kind==="d")ok?roll():(M.steps=1,toast("可以走 1 步"),hud());if(kind==="b"&&ok&&!M.bossQ.length)islandCleared();if(kind==="t"&&ok)teleport()};
   const go=()=>{if(done){fin();return}done=true;ok=norm(a.value)===x.w;const weak=store.get("sp.miss",[]).includes(x.w);mark(ok,x);
-    const pay=(base,what)=>{if(peeked)base=Math.max(1,Math.floor(base/2));const r=reward(x,base,{weak});addCoins(r.n,r.n>0?what+(r.why?"（"+r.why+"）":""):what+"：沒有金幣（"+r.why+"）")};
+    const pay=(base,what)=>{if(peeked)base=Math.max(1,Math.floor(base/2));const r=reward(x,base,{weak,el:adv});addCoins(r.n,r.n>0?what+(r.why?"（"+r.why+"）":""):what+"：沒有金幣（"+r.why+"）")};
     a.readOnly=true;$("gOk").textContent=kind==="d"&&ok?"擲骰子！":"繼續";$("gov").querySelector("h3").textContent=ok?"答對了！":"答錯了";lockT=Date.now()+450;if(!ok)sfx("no");
     for(const id of["gSay","gNo","gPeek","gScare"])if($(id))$(id).hidden=true;say(x.w);
-    if(ok){if(kind==="b"){M.bossQ.shift();if(!M.bossQ.length){M.boss=0;thingGone("boss")}else pay(2,"島主受傷")}
+    if(ok){if(adv&&(kind==="m"||kind==="M")){M.steps++;hud()}if(kind==="b"){M.bossQ.shift();if(!M.bossQ.length){M.boss=0;thingGone("boss")}else pay(2,"島主受傷")}
       else if(kind!=="d"&&key){delete M.things[key];thingGone(key)}
       if(kind==="m"){pay(3,"打倒怪物");taskInc("kill")}else if(kind==="M"){pay(6,"打倒大怪物");taskInc("kill")}
       else if(kind==="c"){taskInc("chest");const r=Math.random();if(r<.35){G.full=Math.min(100,G.full+20);gsave();hud();toast("寶箱裡有蘋果，吃掉了！")}else pay(3+Math.floor(Math.random()*4),"寶箱");bonus=chestBonus()}
       else if(kind==="s"){G.full=Math.min(100,G.full+20);gsave();hud();pay(1,"商人送你蘋果")}
       else if(kind!=="b")pay(1,"答對");
-      $("gR").innerHTML=`<div class="fb ok"><div style="font-weight:800">${kind==="b"&&!M.bossQ.length?"打倒了！":"答對了！"}</div><div class="w en">${esc(x.w)}</div></div>${bonus}`;sfx(kind==="b"&&!M.bossQ.length||kind==="M"?"win":"ok")}
+      $("gR").innerHTML=`<div class="fb ok"><div style="font-weight:800">${kind==="b"&&!M.bossQ.length?"打倒了！":"答對了！"}</div><div class="w en">${esc(x.w)}</div></div>${adv&&(kind!=="b"||M.bossQ.length)?`<div class="note adv">屬性剋制！金幣 ×1.5${kind==="b"?"":"，多走 1 步"}</div>`:""}${bonus}`;sfx(kind==="b"&&!M.bossQ.length||kind==="M"?"win":"ok")}
     else{if(kind==="m"||kind==="M"){M.steps=0;hud()}
       if(kind==="b"){M.steps=0;M.bossQ.push(M.bossQ.shift());M.hearts--;if(M.hearts<=0){M.hearts=3;M.px=1;M.py=1;if(D&&D.grp){D.vx=1;D.vy=1}
           if(g==="Z"){M.bossQ=finalQ();setTimeout(()=>toast("愛心用完了，最終魔王恢復了，回到起點"),300)}else setTimeout(()=>toast("愛心用完了，回到起點（島主的傷還在）"),300)}hud()}
@@ -1505,7 +1599,10 @@ function newMaze(){
   const words={},used=new Set();for(const k of Object.keys(things))if(things[k]==="m"){let w=miss.pop();for(let i=0;!w||used.has(w.w)&&i<6;i++)w=pickWord(isl);used.add(w.w);words[k]=w;if(w.w.length>=9)things[k]="M"}
   const cleared=G.clr.includes(isl)&&!fin,awake=!cleared&&bossAwake(isl);let bossQ=[];
   if(awake){if(fin)bossQ=finalQ();else{const d=store.get("sp.dex",{});bossQ=shuffle(pool.filter(x=>(d[x.w]||0)<3));if(bossQ.length<3)bossQ.push(...shuffle(pool.filter(x=>!bossQ.includes(x))).slice(0,3-bossQ.length))}}
-  M={g,W:W2,px:1,py:1,ex:W2-2,ey:W2-2,things,words,steps:0,isl,awake,cleared,bossQ,boss:bossQ.length,hearts:3};
+  /* monster elements + shapes (old saves/mazes without M.mon fall back to plain monsters with no element) */
+  const mon={};for(const k of Object.keys(things))if(things[k]==="m"||things[k]==="M")mon[k]={sh:monShape(isl),el:monEl(isl)};
+  const bossEl=isl==="Z"?(Math.random()<.5?"light":"dark"):(ISLE_EL[isl]||[])[0]||"";
+  M={g,W:W2,px:1,py:1,ex:W2-2,ey:W2-2,things,words,steps:0,isl,awake,cleared,bossQ,boss:bossQ.length,hearts:3,mon,bossEl};
 }
 function hud(){
   $("gCoins").textContent=G.coins;$("gGem").textContent=G.gem||0;$("gFull").style.width=Math.round(G.full)+"%";$("gLv").textContent=plevel();
@@ -1633,6 +1730,7 @@ if(store.get("sp.gemDay","")!==today()){store.set("sp.gemDay",today());setTimeou
 
 if(store.get("sp.debug",0))window.__g={get M(){return M},move,get D(){return D},reward,W,earnNote,pickWord,dailyGroups,G,startIsland,islandMap,shop,collected,todayTasks,taskLog,get mode(){return mode},
   gacha,gachaStar,gachaRoll,gachaGive,gachaPull,gachaFree,gachaReveal,exchangePet,exchangeAcc,checkDexGems,petDexCount,renderPetDex,pickPet,petList,curKey,revealCard,chestBonus,isleBonus,islandCleared,challenge,
+  beats,BEATS,EL_ALL,ISLE_EL,MON_SHAPES,MON_ALL,monEl,monShape,monKey,bossKey,newMaze,bringPet,chartHtml,ISLE,exchangeScreen,get EXS(){return EXS},
   PET_INFO,ACC_INFO,ELEM_INFO,PET_SVG,STAR_P,FRAG,EXC,ACC_POOL,OLD5,petsOfStar,accsOfStar,accInfo,petPrice,accPrice,hud,gsave,drawPet,sticker};
 /* tabs */
 document.addEventListener("click",e=>{const c=e.target.closest("#dailyQ .dcard");if(!c)return;fillRange();$("oRange").value=c.dataset.g;$("go").scrollIntoView({block:"center",behavior:"smooth"});$("go").focus({preventScroll:true})});
