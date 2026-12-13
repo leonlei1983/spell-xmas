@@ -195,6 +195,7 @@ header.slim{padding-top:14px}header.slim p{display:none}header.slim h1{font-size
 @media (prefers-reduced-motion:reduce){.egg.shake,.rays,.sp,.rv,.gflash{animation:none}.gflash{display:none}}
 .pdw{overflow-x:auto}.pdt{border-collapse:collapse;min-width:600px;width:100%;font-size:13px}.pdt th,.pdt td{border-bottom:1px solid var(--line);padding:3px 2px;text-align:center}.pdt tbody th{text-align:left;white-space:nowrap}
 .pdt img{width:40px;height:40px;display:block;margin:0 auto}.pdt td.no img{filter:brightness(0) opacity(.25)}.pdt .orig small{display:block;font-size:10px;color:var(--mute)}.pdt .pst{display:inline}
+.isles .unew{font-size:12px;color:#c2410c;font-weight:700}.isles .unew.ok{color:#5b8a5b;font-weight:400}
 </style>
 </head>
 <body>
@@ -488,7 +489,7 @@ chips("oMode","mode",[["listen","聽英文，寫單字"],["zh","看中文，寫�
 chips("oCount","count",[[10,"10 題"],[20,"20 題"],[0,"全部"]]);
 chips("oInput","input",[["type","打字"],["hand","手寫板"]]);
 function fillRange(){const miss=store.get("sp.miss",[]);const cur=$("oRange").value||"all";
-  $("oRange").innerHTML=`<option value="all">全部 150 個</option><option value="star">只考 ★ 字（${W.filter(x=>x.star).length} 個）</option>`+`<option value="weak">最不熟的 20 個字</option>`+(miss.length?`<option value="miss">我答錯過的（${miss.length} 個）</option>`:"")+Object.keys(GROUPS).map(g=>`<option value="${g}">${GROUPS[g][0]}（${W.filter(x=>x.g===g).length} 個）</option>`).join("");
+  $("oRange").innerHTML=`<option value="all">全部 150 個</option><option value="star">只考 ★ 字（${W.filter(x=>x.star).length} 個）</option>`+`<option value="weak">最不熟的 20 個字</option>`+(unseen(W).length?`<option value="new">還沒考過的字（${unseen(W).length} 個）</option>`:"")+(miss.length?`<option value="miss">我答錯過的（${miss.length} 個）</option>`:"")+Object.keys(GROUPS).map(g=>`<option value="${g}">${GROUPS[g][0]}（${W.filter(x=>x.g===g).length} 個）</option>`).join("");
   $("oRange").value=[...$("oRange").options].some(o=>o.value===cur)?cur:"all"}
 fillRange();
 
@@ -497,12 +498,12 @@ let Q=[],qi=0,right=0,wrongs=[],done=false,timed=false,tEnd=0,tIv=0;
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 function start(list){
   if(!list){const r=$("oRange").value;const miss=store.get("sp.miss",[]);
-    list=r==="weak"?weakest(20):W.filter(x=>r==="all"||(r==="star"&&x.star)||(r==="miss"&&miss.includes(x.w))||x.g===r)}
+    list=r==="weak"?weakest(20):r==="new"?unseen(W):W.filter(x=>r==="all"||(r==="star"&&x.star)||(r==="miss"&&miss.includes(x.w))||x.g===r)}
   timed=false;Q=shuffle([...list]);if(opt.count)Q=Q.slice(0,opt.count);qi=0;right=0;wrongs=[];
   $("setup").hidden=true;$("run").hidden=false;ask();
 }
 $("go").onclick=()=>start();
-$("go60").onclick=()=>{const r=$("oRange").value,miss=store.get("sp.miss",[]);let list=r==="weak"?weakest(20):W.filter(x=>r==="all"||(r==="star"&&x.star)||(r==="miss"&&miss.includes(x.w))||x.g===r);
+$("go60").onclick=()=>{const r=$("oRange").value,miss=store.get("sp.miss",[]);let list=r==="weak"?weakest(20):r==="new"?unseen(W):W.filter(x=>r==="all"||(r==="star"&&x.star)||(r==="miss"&&miss.includes(x.w))||x.g===r);
   Q=[];while(Q.length<120)Q.push(...shuffle([...list]));qi=0;right=0;wrongs=[];timed=true;tEnd=Date.now()+60000;clearInterval(tIv);
   tIv=setInterval(()=>{const left=Math.max(0,Math.ceil((tEnd-Date.now())/1000));if($("tLeft"))$("tLeft").textContent=left;if($("tBar"))$("tBar").style.width=(left/60*100)+"%";if(left<=0){clearInterval(tIv);finish()}},250);
   $("setup").hidden=true;$("run").hidden=false;ask()};
@@ -1298,12 +1299,15 @@ function shop(tab="food"){
 function findW(w){return W.find(x=>x.w===w)}
 function pickLong(){const l=W.filter(x=>x.w.length>=8);return l[Math.floor(Math.random()*l.length)]}
 let MASTC={};
-function wordWeight(x,dex,miss,bonus){const e=MASTC[x.w];let w=!e?1.5:.12+Math.pow(1-mScore(e)/100,2)*3;if(miss.includes(x.w))w*=1.5;if(bonus.includes(x.g))w*=2;return w}
-let recentPick=[];
+function wordWeight(x,dex,miss,bonus){const e=MASTC[x.w];let w=!e?4:.12+Math.pow(1-mScore(e)/100,2)*3;if(miss.includes(x.w))w*=1.5;if(bonus.includes(x.g))w*=2;return w}
+let recentPick=[],sinceNew=0;
+function unseen(pool){const m=store.get("sp.mast",{});return pool.filter(x=>!m[x.w])}
 function pickWord(g){MASTC=store.get("sp.mast",{});const pool=g&&g!=="Z"?W.filter(x=>x.g===g):W,dex=store.get("sp.dex",{}),miss=store.get("sp.miss",[]),bonus=dailyGroups(),keep=Math.min(8,Math.floor(pool.length/2));
+  const fresh=pool.filter(x=>!MASTC[x.w]&&!recentPick.includes(x.w));
+  if(fresh.length&&sinceNew>=2){const pick=fresh[Math.floor(Math.random()*fresh.length)];sinceNew=0;recentPick=[pick.w,...recentPick].slice(0,8);return pick}
   let ws=pool.map(x=>recentPick.slice(0,keep).includes(x.w)?0:wordWeight(x,dex,miss,bonus));let tot=ws.reduce((a,b)=>a+b,0);if(!tot){ws=pool.map(()=>1);tot=pool.length}let r=Math.random()*tot;
   let pick=pool[pool.length-1];for(let i=0;i<pool.length;i++){r-=ws[i];if(r<=0){pick=pool[i];break}}
-  recentPick=[pick.w,...recentPick].slice(0,8);return pick}
+  sinceNew=MASTC[pick.w]?sinceNew+1:0;recentPick=[pick.w,...recentPick].slice(0,8);return pick}
 let lockT=0;
 /* ---------- islands: one per word group, plus the final island ---------- */
 const ISLE={A:["人物島",0x9ccf7a,0xf3e2b8,.37,"house",.03,"b5523b","c9876b"],B:["健康島",0xa8dcb0,0xf6efe0,.42,"tree",.38,"2f8f6b","6fb59a"],
@@ -1338,10 +1342,11 @@ function collected(g){const d=store.get("sp.dex",{});return groupWords(g).filter
 function bossAwake(g){return g==="Z"||collected(g)>=Math.ceil(groupWords(g).length*.8)}
 function bossKey(g,el){const t=ISLE[g],e=el&&ELEM_INFO[el]?"@"+el:"";return g==="Z"?"boss"+e+"|1c1530|ffd94a+fx:aura":"boss"+e+"|"+t[6]+"|ffd94a"}
 function islandMap(){
-  const ks=Object.keys(GROUPS),daily=dailyGroups(),n=G.clr.length;
+  const ks=Object.keys(GROUPS),daily=dailyGroups(),n=G.clr.length,unN={};for(const g of ks)unN[g]=unseen(groupWords(g)).length;
+  const topNew=ks.filter(g=>unN[g]>0).sort((a,b)=>unN[b]-unN[a]).slice(0,2);
   overlay(`<h3>選一座島探險　已解放 ${n} / 15</h3><p class="note" style="margin:0">每座島只考那一類的字。收服 80% 的字，島主就會醒來；打倒島主就解放這座島。島名下的圖示是怪物的主要屬性。</p>${chartHtml()}
    <div class="isles">${ks.map(g=>{const c=collected(g),t=groupWords(g).length,done=G.clr.includes(g),aw=!done&&bossAwake(g);
-     return `<button data-i="${g}" class="${done?"done":""}" style="--ic:#${ISLE[g][6]}">${daily.includes(g)?'<span class="x2">×2</span>':""}<b>${isleName(g)}</b><span>${esc(GROUPS[g][0])}</span><span>收服 ${c}/${t}</span><span class="eli">${(ISLE_EL[g]||[]).map(e=>PET_SVG.icon(e,22)).join("")}</span><span class="st">${done?"✓ 已解放":aw?"島主醒了！":"島主睡覺中"}</span></button>`}).join("")}
+     return `<button data-i="${g}" class="${done?"done":""}" style="--ic:#${ISLE[g][6]}">${daily.includes(g)?'<span class="x2">×2</span>':""}<b>${isleName(g)}</b><span>${esc(GROUPS[g][0])}</span><span>收服 ${c}/${t}</span>${unN[g]?`<span class="unew">${topNew.includes(g)?"🆕 新字多・":""}還有 ${unN[g]} 個字沒見過</span>`:'<span class="unew ok">每個字都見過了</span>'}<span class="eli">${(ISLE_EL[g]||[]).map(e=>PET_SVG.icon(e,22)).join("")}</span><span class="st">${done?"✓ 已解放":aw?"島主醒了！":"島主睡覺中"}</span></button>`}).join("")}
      <button data-i="Z" class="fin" ${n<15?"disabled":""}><b>最終島</b><span>${n<15?`解放 15 座島後開啟（還差 ${15-n} 座）`:G.won?"✓ 已破關，可以再挑戰":"最終魔王在等你！"}</span><span class="eli">怪物全屬性　魔王：${PET_SVG.icon("light",22)}或${PET_SVG.icon("dark",22)}</span></button></div>
    <div class="row"><button class="gbtn lt" id="iX">關閉</button></div>`);
   $("gov").onclick=e=>{const b=e.target.closest("[data-i]");if(b&&!b.disabled){bringPet(b.dataset.i);return}if(e.target.id==="iX"){closeOv();$("gov").onclick=null}};
