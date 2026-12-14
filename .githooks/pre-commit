@@ -1,0 +1,7 @@
+#!/bin/sh
+# 改了 js／css／banks/index.js 就自動重新合併 app.js、更新 index.html 的 ?v=，一起放進這次 commit
+cd "$(git rev-parse --show-toplevel)" || exit 1
+if git diff --cached --name-only | grep -qE '^(js/|css/|banks/index\.js|index\.html|app\.js)'; then
+  node tools/build.js >/dev/null || exit 1
+  git add app.js index.html
+fi

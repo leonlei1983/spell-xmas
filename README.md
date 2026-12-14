@@ -1,9 +1,29 @@
 # 聖誕拼字 150 單字
 
-背誦、小考、寵物冒險遊戲。網頁本體是單一 HTML，單字題庫放在 `banks/`。進度存在瀏覽器（localStorage），用「複製進度碼」備份。
+背誦、小考、寵物冒險遊戲。純靜態網頁（不用安裝、不用打包工具），單字題庫放在 `banks/`。進度存在瀏覽器（localStorage），用「複製進度碼」備份。
 
 - 網址：https://leonlei1983.github.io/spell-xmas/
 - three.js r128（MIT）從 cdnjs 載入；寵物與怪物為原創 SVG。
+
+## 程式結構
+
+| 檔案 | 內容 |
+|---|---|
+| `index.html` | 頁面骨架（HTML），載入 three.js、`banks/index.js`、`app.js` |
+| `css/style.css` | 全部樣式 |
+| `js/*.js` | 程式，依功能分檔（清單與載入順序在 `tools/build.js` 的 `FILES`） |
+| `app.js` | **自動產生**：`js/` 依順序接起來、外面包一層 `{ }`。網頁實際載入的是這個 |
+| `banks/` | 單字題庫（見下一節） |
+| `tools/` | `build.js` 合併程式、`new_bank.js` 單字表轉題庫、`check_bank.js` 題庫檢查 |
+| `tests/` | 測試（見最後一節） |
+
+`js/` 各檔：`core` 存檔、題庫載入、熟悉度、發音 → `learn-quiz` 背誦、小考 → `art` 寵物／怪物／配件 SVG → `pet` 寵物狀態、金幣 → `3d-base`、`scenes`、`3d-render` 3D 迷宮與 8 種場景 → `game` 選寵物、商店、挑字、島嶼、任務 → `gacha` 扭蛋、圖鑑 → `maze` 迷宮題目、移動、HUD → `save-ui` 進度碼 → `race` 拼字比賽 → `main` 開機、分頁。
+
+改程式：
+- 改 `js/` 底下的檔，**不要直接改 `app.js`**。commit 時 pre-commit 會自動跑 `node tools/build.js`（重新合併 `app.js`、更新 `index.html` 的 `?v=`）。新 clone 的 repo 要先跑一次 `git config core.hooksPath .githooks`。
+- 為什麼合併成一個檔：所有程式共用同一個範圍，函式寫在哪個檔都能互相呼叫；分開載入的話，前一個檔的計時器可能在後一個檔還沒下載完就先跑而出錯（拆檔時測試實際抓到過）。
+- `?v=<內容雜湊>`：GitHub Pages 讓瀏覽器快取 10 分鐘，檔案一改網址就變，iPad 不會拿到新頁面配舊程式。
+- 新增一個 `js/` 檔要加進 `tools/build.js` 的 `FILES`（沒加會被擋下）。
 
 ## 題庫（一批一批的單字）
 

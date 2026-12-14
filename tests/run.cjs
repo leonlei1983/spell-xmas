@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /* 一個指令跑全部測試：node tests/run.cjs [測試名…]
-   1. 每個上架的題庫跑 tools/check_bank.js
+   1. 每個上架的題庫跑 tools/check_bank.js；app.js 和 index.html 的 ?v= 要是最新的（tools/build.js --check）
    2. 開一個本機伺服器（127.0.0.1、隨機 port）服務整個 repo；
       舊版頁面（存檔升級測試用）直接從 git 歷史拿：/old.html、/stage2.html、/head51.html
    3. 依序跑 tests/*.cjs（lib、run 除外），任何一個失敗 exit 1
@@ -53,6 +53,7 @@ function runOne(name, env) {
   const want = process.argv.slice(2);
   const list = want.length ? want : TESTS;
   try { checkBanks(); } catch (e) { console.log('✗ 題庫檢查失敗'); process.exit(1); }
+  try { execFileSync('node', [path.join(REPO, 'tools/build.js'), '--check'], { stdio: 'inherit' }); } catch (e) { process.exit(1); }
   const srv = await serve();
   const base = `http://127.0.0.1:${srv.address().port}/`;
   const out = process.env.SP_OUT || fs.mkdtempSync(path.join(os.tmpdir(), 'spell-shots-'));
@@ -63,7 +64,7 @@ function runOne(name, env) {
     const r = await runOne(name, env);
     const sum = (r.out.match(/pass \d+\s+fail \d+/g) || []).pop() || '';
     console.log(`${r.code === 0 ? '✓' : '✗'} ${name.padEnd(13)} ${sum.padEnd(18)} ${r.sec}s`);
-    if (r.code !== 0) { bad++; console.log(r.out.split('\n').filter(l => /FAIL|Error|CRASH|錯/.test(l)).slice(0, 15).map(l => '    ' + l).join('\n')); }
+    if (r.code !== 0) { bad++; console.log(r.out.split('\n').filter(l => /FAIL|Error|CRASH|錯|^errs/.test(l)).slice(0, 15).map(l => '    ' + l).join('\n')); }
   }
   srv.close();
   console.log(bad ? `\n✗ ${bad} 個測試失敗` : '\n✓ 全部通過');
