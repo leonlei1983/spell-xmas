@@ -197,6 +197,9 @@ header.slim{padding-top:14px}header.slim p{display:none}header.slim h1{font-size
 @media (prefers-reduced-motion:reduce){.egg.shake,.rays,.sp,.rv,.gflash{animation:none}.gflash{display:none}}
 .pdw{overflow-x:auto}.pdt{border-collapse:collapse;min-width:600px;width:100%;font-size:13px}.pdt th,.pdt td{border-bottom:1px solid var(--line);padding:3px 2px;text-align:center}.pdt tbody th{text-align:left;white-space:nowrap}
 .pdt img{width:40px;height:40px;display:block;margin:0 auto}.pdt td.no img{filter:brightness(0) opacity(.25)}.pdt .orig small{display:block;font-size:10px;color:var(--mute)}.pdt .pst{display:inline}
+.bankbar{position:relative;display:flex;align-items:center;gap:8px;margin:0 0 10px;font-size:14px}.bankbar label{opacity:.9}
+.bankbar select{font:inherit;font-weight:700;color:var(--pine);background:#fff;border:0;border-radius:999px;padding:6px 30px 6px 12px;max-width:min(78vw,360px);appearance:none;-webkit-appearance:none;background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%);background-position:calc(100% - 16px) 55%,calc(100% - 11px) 55%;background-size:5px 5px;background-repeat:no-repeat;cursor:pointer}
+.ibank{margin:14px 0 6px;font-size:16px;display:flex;gap:8px;align-items:baseline}.ibank small{font-weight:400;color:var(--mute)}
 .isles .unew{font-size:12px;color:#c2410c;font-weight:700}.isles .unew.ok{color:#5b8a5b;font-weight:400}
 </style>
 </head>
@@ -204,7 +207,8 @@ header.slim{padding-top:14px}header.slim p{display:none}header.slim h1{font-size
 <header class="slim">
 <div class="tops"><div class="theme" role="group" aria-label="唸的速度"><button data-sp="0.6">慢</button><button data-sp="0.85">普通</button><button data-sp="1">快</button></div><div class="theme" role="group" aria-label="畫面顏色"><button id="thL">淺色</button><button id="thD">深色</button></div><div class="theme" role="group" aria-label="音效"><button id="sfxOn">音效開</button><button id="sfxOff">關</button></div></div>
 <svg class="snow" aria-hidden="true"><defs><pattern id="sf" width="90" height="90" patternUnits="userSpaceOnUse"><circle cx="12" cy="18" r="3" fill="#fff"/><circle cx="58" cy="44" r="2" fill="#fff"/><circle cx="34" cy="76" r="2.5" fill="#fff"/><circle cx="80" cy="10" r="1.6" fill="#fff"/></pattern></defs><rect width="100%" height="100%" fill="url(#sf)"/></svg>
-<h1>聖誕拼字大賽 150 單字</h1>
+<h1 id="hTitle">聖誕拼字大賽 150 單字</h1>
+<div class="bankbar"><label for="bankSel">題庫</label><select id="bankSel"></select></div>
 <p>先按主題背，再來小考。點任何一個單字都會唸給你聽。</p>
 <nav><a href="#learn" id="tLearn">背誦</a><a href="#quiz" id="tQuiz">小考</a><a href="#game" id="tGame">遊戲</a></nav>
 </header>
@@ -244,7 +248,7 @@ header.slim{padding-top:14px}header.slim p{display:none}header.slim h1{font-size
 <details class="dexd" id="pdexD"><summary>看全部 20 種寵物和 7 種屬性</summary><div class="bar" id="pdexF" style="margin:6px 0"></div><div id="pdexB"></div></details></section>
 <section class="dex"><div class="gh"><h2>單字圖鑑</h2><span class="n" id="dexN"></span></div>
 <p class="note">任何地方答對同一個字 3 次就收服它（小考、遊戲都算）。每收服 10 個字送 10 金幣。點收服的字會唸給你聽。</p>
-<div id="weak10" class="note"></div><details class="dexd"><summary>看全部 150 個字的收服進度與熟悉度</summary><p class="note">外框顏色是熟悉度：紅＝還不熟、黃＝普通、綠＝很熟。很久沒練的字熟悉度會慢慢下降。</p><div class="dexg" id="dexG"></div></details></section>
+<div id="weak10" class="note"></div><details class="dexd"><summary>看全部 <span id="dexAll">150</span> 個字的收服進度與熟悉度</summary><p class="note">外框顏色是熟悉度：紅＝還不熟、黃＝普通、綠＝很熟。很久沒練的字熟悉度會慢慢下降。</p><div class="dexg" id="dexG"></div></details></section>
 <section class="dex"><div class="gh"><h2>怎麼玩</h2></div>
 <ul class="how"><li>小考答對拿金幣（沒用提示 2 枚），金幣在遊戲裡買食物餵寵物。</li>
 <li>每天有 2 張「今日加成卡」，那兩類答對金幣 ×2。探險時你已經會的字比較少出現，還不熟的字、今日加成的字比較常出現。</li>
@@ -252,9 +256,9 @@ header.slim{padding-top:14px}header.slim p{display:none}header.slim h1{font-size
 <li>探險時按「答題擲骰子」：答對擲骰子走點數步，答錯只能走 1 步。走路可以按方向鍵、在地圖上滑動，或直接點角色旁邊想去的方向。</li>
 <li>小怪物考短字、大怪物考長字，你答錯過的字會變成怪物再出現。答錯怪物就停在原地。</li>
 <li>怪物和島主有屬性（火、水、風、雷、土、光、暗），每座島的怪物大多是那座島的主要屬性。相剋：火剋風、風剋土、土剋雷、雷剋水、水剋火；光和暗互相剋制。寵物的屬性剋制怪物時，答對金幣 ×1.5，打倒小怪物或大怪物還多走 1 步。被剋制不會扣任何東西，只是沒有加成；原色寵物沒有相剋。</li>
-<li>按「去探險」選一座島，再選「帶誰出門」：標「推薦」的寵物就是剋制這座島怪物的。15 類單字就是 15 座島，島上只考那一類的字。</li>
+<li>按「去探險」選一座島，再選「帶誰出門」：標「推薦」的寵物就是剋制這座島怪物的。每一類單字就是一座島，島上只考那一類的字。最上面的「題庫」可以換一批單字，每一批的島各自解放；選「全部混合」就是所有批次一起考。</li>
 <li>一座島的字收服 80%，島主就會醒來站在出口。島主會考你還沒收服的字，全部答對才打得倒；答錯扣 1 顆愛心，愛心用完回到起點。打倒島主就解放這座島。</li>
-<li>15 座島都解放後，最終島開啟：最終魔王從 150 個字隨機考 15 個，只有 3 顆愛心。打倒牠就破關，拿到破關皇冠。</li>
+<li>一個題庫的島都解放後，那個題庫的最終島開啟：最終魔王從這批字隨機考 15 個，只有 3 顆愛心。打倒牠就破關，拿到破關皇冠。</li>
 <li>地圖上的「？」格：可能是傳送門（拼對往出口跳）、小商人（拼對送蘋果）、下雨（少走 1 步）或幸運星。</li>
 <li>寵物長大會學技能（每答對 8 題充 1 格 ⚡，最多 3 格）：等級 2 偷看第一個字母、等級 3 骰到 1～3 可以重擲、等級 4 嚇跑小怪物。</li>
 <li>商店除了食物，還有帽子、眼鏡、特效可以幫寵物打扮。</li><li>每個字都有「熟悉度」：最近答對、答得快會變高，答錯、想很久、用提示會變低，很久沒練也會慢慢下降。探險和怪物會多考你不熟的字，單字圖鑑用紅黃綠顯示。</li><li>寶石：每天第一次來玩、第一次解放一座島、今日任務全部完成、比賽打破自己的紀錄都會拿到。寶石可以到遊戲頁的「扭蛋」抽寵物蛋或配件球。</li>
@@ -269,170 +273,22 @@ header.slim{padding-top:14px}header.slim p{display:none}header.slim h1{font-size
 </div>
 </main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="banks/index.js"></script>
 <script>
 {
-const RAW=`avoid|避免|v.|1|L
-assist|協助|v.|1|L
-advice|建議|n.|1|I
-annoying|惱人的|adj.|0|H
-apologize|道歉|v.|0|I
-apparent|明顯的|adj.|0|N
-attitude|態度|n.|0|H
-anxious|焦慮的|adj.|0|H
-apartment|公寓|n.|0|E
-become|變成|v.|1|L
-begin|開始|v.|1|L
-borrow|借（入）|v.|0|L
-below|在…之下|prep.|1|M
-business|商業|n.|0|K
-broadcast|廣播|n.|0|G
-create|創造|v.|1|L
-celebrate|慶祝|v.|0|L
-current|目前的、最近的|adj.|0|M
-contain|包含|v.|1|L
-crisis|危機|n.|1|K
-complicated|複雜的|adj.|0|N
-conceal|隱藏|v.|0|L
-comfortable|舒服的|adj.|0|H
-deny|否認|v.|1|I
-digest|消化|v.|0|B
-doubt|懷疑|v.|1|I
-display|展示|v.|1|L
-disaster|災難|n.|0|K
-distribute|分發|v.|0|L
-describe|描述|v.|0|I
-expert|專家|n.|1|A
-express|表達|v.|0|I
-explain|解釋|v.|1|I
-embrace|擁抱|v.|0|L
-environment|環境|n.|0|D
-education|教育|n.|0|J
-effect|影響|n.|1|O
-formal|正式的|adj.|0|K
-flavor|口味|n.|1|C
-failure|失敗|n.|0|J
-float|漂浮|v.|0|D
-frequent|頻繁的|adj.|0|M
-fee|費用|n.|1|K
-frozen|冷凍的|adj.|1|C
-goal|目標|n.|1|J
-global|全球的|adj.|0|K
-gentle|溫柔的|adj.|0|H
-gain|得到|v.|1|L
-grant|同意|v.|1|L
-generation|世代|n.|0|A
-handle|柄、把手|n.|0|F
-honor|榮譽|n.|0|J
-heavy|沉重的、重的|adj.|0|N
-helmet|頭盔、安全帽|n.|0|F
-highway|公路、大道|n.|0|E
-hobby|嗜好|n.|0|A
-humble|謙虛的、卑微的|adj.|0|H
-icon|圖標、偶像|n.|0|A
-inform|通知、告知|v.|1|G
-insist|堅持、強調|v.|1|I
-impact|影響、衝擊|v.|1|L
-improve|增進|v.|0|J
-indoors|在室內|adv.|0|M
-jealous|嫉妒的|adj.|1|H
-joint|關節|n.|0|B
-jungle|叢林|n.|1|D
-judgement|判斷|n.|0|J
-juicy|多汁的|adj.|0|C
-justice|正義|n.|1|K
-ketchup|番茄醬|n.|0|C
-keyboard|鍵盤|n.|0|F
-kidnap|綁架|v.|1|K
-knife|刀子|n.|1|F
-knock|敲打|v.|1|L
-lazybones|懶骨頭|n.|0|A
-lesson|課程|n.|0|J
-limit|限制|v.|0|K
-lobby|大廳|n.|1|E
-location|位置|n.|1|E
-luggage|行李|n.|0|F
-magic|魔法|n.|0|O
-miracle|奇蹟|n.|0|O
-medal|獎章|n.|1|J
-message|訊息|n.|1|G
-mobile|可動的|adj.|1|G
-monitor|監控|v.|0|G
-narrow|窄的|adj.|1|N
-network|網路|n.|0|G
-needle|針|n.|1|F
-notification|通知|n.|0|G
-nowadays|現今|adv.|0|M
-nuclear|核能的|adj.|1|G
-nickname|綽號|n.|0|A
-object|反對|v.|1|I
-occupy|佔據|v.|1|L
-offer|提供|v.|0|L
-option|選擇|n.|1|O
-overtime|超時的|adj.|0|M
-ownership|擁有權|n.|0|K
-oxygen|氧氣|n.|0|B
-pattern|圖案、模式|n.|1|O
-period|期間、週期|n.|0|M
-protein|蛋白質|n.|1|B
-publish|發行|v.|1|G
-premium|優質的|adj.|0|K
-population|人口|n.|0|E
-parachute|降落傘|n.|0|F
-principal|校長|n.|0|A
-question|問題|n.|1|J
-qualify|（使）合格|v.|1|J
-quarrel|爭吵|v.|0|I
-queer|古怪的|adj.|1|H
-research|研究|v./n.|0|J
-recycle|再利用|v.|1|L
-random|隨機的|adj.|1|M
-regular|規律的|adj.|1|M
-ridiculous|可笑的|adj.|0|H
-religion|宗教|n.|0|K
-recommend|建議|v.|0|I
-stubborn|固執的|adj.|0|H
-suffer|遭受|v.|1|B
-salmon|鮭魚|n.|1|C
-swallow|吞|v.|1|B
-secretary|秘書|n.|0|A
-sympathy|同情|n.|0|H
-separate|分開|v.|0|L
-skyscraper|摩天大樓|n.|0|E
-tower|塔|n.|1|E
-talent|天賦|n.|1|A
-toilet|馬桶、廁所|n.|1|F
-teenager|青少年|n.|0|A
-terrific|極好的|adj.|0|H
-temperature|溫度|n.|0|B
-underpass|地下通道|n.|1|E
-utensil|器具|n.|0|F
-vision|視力|n.|1|B
-valley|山谷|n.|1|D
-volunteer|志願者|n.|0|A
-vulnerable|脆弱的|adj.|0|N
-waist|腰|n.|1|B
-welfare|福利|n.|1|K
-waterproof|防水的|adj.|1|N
-woodpecker|啄木鳥|n.|1|D
-warrior|戰士|n.|0|A
-yucky|噁心的|adj.|1|C
-yearbook|畢業紀念冊|n.|1|J
-youthful|年輕的|adj.|1|H
-zoom|影像放大（縮小）|v.|1|G
-zodiac|星座|n.|1|D
-zucchini|櫛瓜|n.|1|C
-`;
-const GROUPS={A:["人物、稱呼與才能","People"],B:["身體與健康","Body & health"],C:["食物與味道","Food"],D:["大自然與動物","Nature"],E:["城市與建築","City"],F:["生活用品","Things"],G:["科技與訊息","Tech & media"],H:["心情與個性","Feelings"],I:["說話與表達","Talking"],J:["學校與成就","School"],K:["社會與規則","Society"],L:["常用動作","Actions"],M:["時間、頻率與位置","Time & place"],N:["形容東西的樣子","Describing"],O:["神奇與變化","Magic & change"]};
-const W=RAW.trim().split("\n").map((l,i)=>{const [w,zh,pos,s,g]=l.split("|");return{n:i+1,w,zh,pos,star:s==="1",g}});
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const SPK='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
-const PROG=["sp.pet","sp.dex","sp.miss","sp.ok","sp.earn","sp.task","sp.best60","sp.mast","sp.race","sp.raceLB"],PREF=["sp.speed","sp.theme","sp.mode","sp.count","sp.input","sp.sfx","sp.raceName","sp.raceCode","sp.gemDay","sp.raceGem"];
+const PROG=["sp.pet","sp.dex","sp.miss","sp.ok","sp.earn","sp.task","sp.best60","sp.mast","sp.race","sp.raceLB"],PREF=["sp.speed","sp.theme","sp.mode","sp.count","sp.input","sp.sfx","sp.raceName","sp.raceCode","sp.gemDay","sp.raceGem","sp.bank"];
 const SY={quiet:0,stale:false,localOK:true};
 const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set(k,v){if(SY.stale)return;try{localStorage.setItem(k,JSON.stringify(v))}catch{SY.localOK=false}
   if(PROG.includes(k)&&!SY.quiet){try{localStorage.setItem("sp.t",String(Date.now()))}catch{}}}};
+/* v4 helper (also used when a progress code from an older version is pasted in): fold the old single-bank clr/won into bk.xmas150; only adds, never removes */
+function legacyBk(p){if(!p.bk||typeof p.bk!=="object"||Array.isArray(p.bk))p.bk={};
+  for(const id of Object.keys(p.bk)){const x=p.bk[id];if(!x||typeof x!=="object")p.bk[id]={clr:[],won:false};else{if(!Array.isArray(x.clr))x.clr=[];x.won=!!x.won}}
+  const x=p.bk.xmas150=p.bk.xmas150||{clr:[],won:false};if(Array.isArray(p.clr))for(const g of p.clr)if(typeof g==="string"&&!x.clr.includes(g))x.clr.push(g);if(p.won)x.won=true;return p}
 /* save format version: before upgrading, keep a full copy of the old save (sp.backup.v<old>); upgrades only add, never remove */
-const SAVE_VER=3;
+const SAVE_VER=4;
 (function upgradeSave(){let v=1;try{v=Number(JSON.parse(localStorage.getItem("sp.ver")))||1}catch{}if(v>=SAVE_VER)return;
   try{const snap={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith("sp.")&&!k.startsWith("sp.backup"))snap[k]=localStorage.getItem(k)}
     if(Object.keys(snap).length&&!localStorage.getItem("sp.backup.v"+v))localStorage.setItem("sp.backup.v"+v,JSON.stringify({at:Date.now(),snap}))}catch{}
@@ -442,7 +298,29 @@ const SAVE_VER=3;
       for(const w of miss){(m[w]=m[w]||{h:[],at:now}).h.push(0)}
       localStorage.setItem("sp.mast",JSON.stringify(m))}}catch{}}
   /* v3: pets, elements, fragments and gacha counters live inside sp.pet and get defaults when missing; nothing is rewritten, the copy above is the safety net */
+  /* v4: word banks. Island progress moves under sp.pet.bk.<bankId>; the old clr/won stay where they were (never deleted) and are merged into bk.xmas150 */
+  if(v<4){try{const p=JSON.parse(localStorage.getItem("sp.pet")||"null");if(p&&typeof p==="object"){legacyBk(p);localStorage.setItem("sp.pet",JSON.stringify(p))}}catch{}}
   try{localStorage.setItem("sp.ver",JSON.stringify(SAVE_VER))}catch{}})();
+/* ---------- word banks (banks/*.js, listed in banks/index.js). The game never changes when a new batch is added:
+   the k-th group of a bank lives on island slot k (A..O); slots keep their scene, colours and elements.
+   A group key is "<bankId>:<slot>" (word.g holds it). Switching bank = save the choice and reload. ---------- */
+const SLOTS="ABCDEFGHIJKLMNO".split(""),OLD_BANK="xmas150";
+const BANKS=(window.SP_BANK_LOAD||[]).map(id=>(window.SP_BANKS||{})[id]).filter(b=>b&&typeof b.id==="string"&&Array.isArray(b.words)&&b.groups&&typeof b.groups==="object").map(b=>{
+  const gk=Object.keys(b.groups).slice(0,SLOTS.length),slot={};gk.forEach((g,i)=>slot[g]=SLOTS[i]);
+  const keys=gk.map(g=>b.id+":"+slot[g]),grp={};gk.forEach((g,i)=>{const v=Array.isArray(b.groups[g])?b.groups[g]:[String(b.groups[g])];grp[keys[i]]=[String(v[0]||g),String(v[1]||""),String(v[2]||"")]});
+  const seen=new Set(),words=b.words.filter(x=>x&&typeof x.w==="string"&&slot[x.g]&&!seen.has(x.w)&&seen.add(x.w)).map((x,i)=>({n:i+1,w:x.w,zh:String(x.zh||""),pos:String(x.pos||""),star:!!x.star,g:b.id+":"+slot[x.g],b:b.id}));
+  return{id:b.id,title:String(b.title||b.id),short:String(b.short||b.title||b.id),keys,grp,words}}).filter(b=>b.words.length);
+if(!BANKS.length){const h=document.querySelector("header h1");if(h)h.textContent="單字題庫沒有載入，請重新整理網頁";throw new Error("no word bank loaded")}
+const BI=Object.fromEntries(BANKS.map(b=>[b.id,b])),GALL=Object.assign({},...BANKS.map(b=>b.grp));
+const CUR=(()=>{const p=store.get("sp.bank","");return p==="all"&&BANKS.length>1?"all":BI[p]?p:BANKS[0].id})(),MIXED=CUR==="all";
+const SCOPE=MIXED?BANKS.map(b=>b.id):[CUR];
+const W=(()=>{const seen=new Set(),out=[];for(const id of SCOPE)for(const x of BI[id].words)if(!seen.has(x.w)){seen.add(x.w);out.push(x)}return out})();
+const GROUPS=Object.assign({},...SCOPE.map(id=>BI[id].grp));
+const slotOf=k=>String(k||"").split(":").pop();
+const bankOf=k=>{const s=String(k||"");return s.includes(":")?s.split(":")[0]:MIXED?(BI[OLD_BANK]?OLD_BANK:SCOPE[0]):CUR};
+const ikey=k=>bankOf(k)+":"+slotOf(k); /* a bare slot letter (old saves, tests) means the current bank */
+const pubKey=k=>MIXED?k:slotOf(k);      /* what the island buttons carry: just the letter when one bank is shown */
+const bankTitle=()=>MIXED?`拼字大賽・全部混合 ${W.length} 單字`:`${BI[CUR].title} ${W.length} 單字`;
 /* familiarity 0-100: recent answers count more, slow answers and hints lower it, it fades slowly when not practised */
 let askT=0,askHint=false;
 function mScore(e){if(!e||!e.h||!e.h.length)return 0;let s=0,wt=0;e.h.forEach((r,i)=>{s+=r*(i+1);wt+=i+1});let sc=s/wt*100*Math.min(1,e.h.length/3);
@@ -472,7 +350,7 @@ function renderLearn(){
   const html=Object.keys(GROUPS).map(g=>{
     const ws=W.filter(x=>x.g===g&&(!onlyStar||x.star)&&(!q||x.w.includes(q)||x.zh.includes(q)));
     if(!ws.length)return"";
-    return `<section class="grp"><div class="gh"><h2>${GROUPS[g][0]}</h2><span class="en">${GROUPS[g][1]}</span><span class="n">${ws.length} 個</span><button class="btn alt sm" data-all="${g}">全部唸一次</button></div><div class="tags">${ws.map(x=>`<button class="tag" data-w="${esc(x.w)}">${x.star?"<i>★</i>":""}<b class="en">${esc(x.w)}</b><span>${esc(x.pos)} ${esc(x.zh)}</span></button>`).join("")}</div></section>`}).join("");
+    return `<section class="grp"><div class="gh"><h2>${MIXED?`<small class="note">${esc(BI[bankOf(g)].short)}・</small>`:""}${esc(GROUPS[g][0])}</h2><span class="en">${GROUPS[g][1]}</span><span class="n">${ws.length} 個</span><button class="btn alt sm" data-all="${g}">全部唸一次</button></div><div class="tags">${ws.map(x=>`<button class="tag" data-w="${esc(x.w)}">${x.star?"<i>★</i>":""}<b class="en">${esc(x.w)}</b><span>${esc(x.pos)} ${esc(x.zh)}</span></button>`).join("")}</div></section>`}).join("");
   $("groups").innerHTML=html||'<p class="note">找不到這個字。</p>';
 }
 $("groups").addEventListener("click",e=>{
@@ -490,8 +368,8 @@ function chips(el,key,items){$(el).innerHTML=items.map(([v,l])=>`<button class="
 chips("oMode","mode",[["listen","聽英文，寫單字"],["zh","看中文，寫單字"]]);
 chips("oCount","count",[[10,"10 題"],[20,"20 題"],[0,"全部"]]);
 chips("oInput","input",[["type","打字"],["hand","手寫板"]]);
-function fillRange(){const miss=store.get("sp.miss",[]);const cur=$("oRange").value||"all";
-  $("oRange").innerHTML=`<option value="all">全部 150 個</option><option value="star">只考 ★ 字（${W.filter(x=>x.star).length} 個）</option>`+`<option value="weak">最不熟的 20 個字</option>`+(unseen(W).length?`<option value="new">還沒考過的字（${unseen(W).length} 個）</option>`:"")+(miss.length?`<option value="miss">我答錯過的（${miss.length} 個）</option>`:"")+Object.keys(GROUPS).map(g=>`<option value="${g}">${GROUPS[g][0]}（${W.filter(x=>x.g===g).length} 個）</option>`).join("");
+function fillRange(){const inW=new Set(W.map(x=>x.w)),miss=store.get("sp.miss",[]).filter(w=>inW.has(w));const cur=$("oRange").value||"all";
+  $("oRange").innerHTML=`<option value="all">全部 ${W.length} 個</option><option value="star">只考 ★ 字（${W.filter(x=>x.star).length} 個）</option>`+`<option value="weak">最不熟的 20 個字</option>`+(unseen(W).length?`<option value="new">還沒考過的字（${unseen(W).length} 個）</option>`:"")+(miss.length?`<option value="miss">我答錯過的（${miss.length} 個）</option>`:"")+Object.keys(GROUPS).map(g=>`<option value="${g}">${MIXED?esc(BI[bankOf(g)].short)+"・":""}${esc(GROUPS[g][0])}（${W.filter(x=>x.g===g).length} 個）</option>`).join("");
   $("oRange").value=[...$("oRange").options].some(o=>o.value===cur)?cur:"all"}
 fillRange();
 
@@ -500,7 +378,9 @@ let Q=[],qi=0,right=0,wrongs=[],done=false,timed=false,tEnd=0,tIv=0;
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 function start(list){
   if(!list){const r=$("oRange").value;const miss=store.get("sp.miss",[]);
-    list=r==="weak"?weakest(20):r==="new"?unseen(W):W.filter(x=>r==="all"||(r==="star"&&x.star)||(r==="miss"&&miss.includes(x.w))||x.g===r)}
+    list=r==="weak"?weakest(20):r==="new"?unseen(W):W.filter(x=>r==="all"||(r==="star"&&x.star)||(r==="miss"&&miss.includes(x.w))||x.g===r);
+    /* 全部混合 + 全部範圍: least familiar words first (never-seen words after weak ones, ties random), so a short quiz is not just a random pick from every batch */
+    if(MIXED&&r==="all"&&opt.count){const m=store.get("sp.mast",{}),key=x=>m[x.w]?mScore(m[x.w]):1000;list=shuffle([...list]).sort((a,b)=>key(a)-key(b)).slice(0,opt.count)}}
   timed=false;Q=shuffle([...list]);if(opt.count)Q=Q.slice(0,opt.count);qi=0;right=0;wrongs=[];
   $("setup").hidden=true;$("run").hidden=false;ask();
 }
@@ -1077,6 +957,10 @@ const G=Object.assign({gem:0,pet:"",name:"",coins:0,full:80,exp:0,maze:1,at:Date
 /* v3 fields: older saves simply lack them, so fill the gaps without touching anything that is already there */
 G.pity=Object.assign({pet:0,pet4:0,acc:0,acc4:0},G.pity&&typeof G.pity==="object"?G.pity:{});
 for(const k of["pets","dexGem","own"])if(!Array.isArray(G[k]))G[k]=[];if(!G.wear||typeof G.wear!=="object")G.wear={};if(typeof G.el!=="string")G.el="";if(!Number.isFinite(G.frag))G.frag=0;
+legacyBk(G); /* old progress codes / old saves: fold top-level clr/won into bk.xmas150 */
+const prog=b=>{if(!G.bk[b])G.bk[b]={clr:[],won:false};return G.bk[b]};
+const clrN=b=>BI[b]?BI[b].keys.filter(k=>prog(b).clr.includes(slotOf(k))).length:0;
+const anyWon=()=>!!G.won||Object.values(G.bk).some(x=>x&&x.won);
 const gsave=()=>store.set("sp.pet",G);
 function decay(){const h=(Date.now()-G.at)/3.6e6;G.full=Math.max(0,G.full-h*3);G.at=Date.now();SY.quiet=1;gsave();SY.quiet=0} /* about 3 per hour */
 decay();
@@ -1104,9 +988,9 @@ function addCoins(n,why){if(n<=0){toast(why||"這題沒有金幣");return}sfx("c
 /* coins for answering a word right: fresh words and new groups pay more, repeating the same word or group pays less */
 function today(){const d=new Date();return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()}
 function dailyGroups(){const s=today();let h=2166136261;for(const ch of s){h^=ch.charCodeAt(0);h=Math.imul(h,16777619)>>>0}
-  const ks=Object.keys(GROUPS),a=ks[h%ks.length];let b=ks[(Math.floor(h/ks.length)+1)%ks.length];if(b===a)b=ks[(ks.indexOf(a)+7)%ks.length];return[a,b]}
+  const ks=Object.keys(GROUPS),a=ks[h%ks.length];let b=ks[(Math.floor(h/ks.length)+1)%ks.length];if(b===a)b=ks[(ks.indexOf(a)+7)%ks.length];if(b===a)b=ks[(ks.indexOf(a)+1)%ks.length];return[a,b]}
 function cardHtml(where){const[a,b]=dailyGroups(),e=earnLog();
-  const one=g=>`<button class="dcard" data-g="${g}"><span class="dx">×2</span><b>${esc(GROUPS[g][0])}</b><span>${W.filter(x=>x.g===g).length} 個字${where==="quiz"?"・點這裡直接練":""}</span></button>`;
+  const one=g=>`<button class="dcard" data-g="${g}"><span class="dx">×2</span><b>${MIXED?esc(BI[bankOf(g)].short)+"・":""}${esc(GROUPS[g][0])}</b><span>${W.filter(x=>x.g===g).length} 個字${where==="quiz"?"・點這裡直接練":""}</span></button>`;
   return `<div class="dhead"><b>今日加成卡</b><span>這兩類今天答對金幣 ×2，明天換新的。${e.sum?"今天已賺 "+e.sum+" 金幣":""}</span></div><div class="dcards">${one(a)}${one(b)}</div>`}
 function renderCards(){for(const id of["dailyQ","dailyG"])if($(id))$(id).innerHTML=cardHtml(id==="dailyQ"?"quiz":"game")}
 function earnLog(){let e=store.get("sp.earn",null);if(!e||e.d!==today())e={d:today(),w:{},g:{},sum:0};return e}
@@ -1121,7 +1005,7 @@ function reward(x,base,opt={}){const e=earnLog(),c=e.w[x.w]||0,gc=e.g[x.g]||0;le
   mul=Math.min(mul,3);if(opt.el&&mul>0){mul*=1.5;tags.push("屬性剋制 ×1.5")} /* 相剋 ×1.5 在 3 倍上限之外再乘 */
   const n=Math.round(base*mul);e.w[x.w]=c+1;e.g[x.g]=gc+n;e.sum+=n;store.set("sp.earn",e);
   return{n,why:tags.join("、")}}
-function earnNote(){const e=earnLog();const top=Object.entries(e.g).sort((a,b)=>b[1]-a[1]).slice(0,3).filter(x=>x[1]>0).map(([g,n])=>`${GROUPS[g]?.[0]||g} ${n}`).join("、");
+function earnNote(){const e=earnLog();const top=Object.entries(e.g).sort((a,b)=>b[1]-a[1]).slice(0,3).filter(x=>x[1]>0).map(([g,n])=>`${(GALL[g]||GALL[OLD_BANK+":"+g])?.[0]||g} ${n}`).join("、");
   return `今天已賺 ${e.sum} 金幣${top?"（"+top+"）":""}`}
 
 /* drawing */
@@ -1764,7 +1648,7 @@ function shop(tab="food"){
   if(tab==="food")overlay(`<h3>商店　你有 ${G.coins} 金幣</h3>${tabs}<div class="shop">${FOOD.map(([n,c,f],i)=>`<button data-f="${i}" ${G.coins<c?"disabled":""}><b>${n}</b>${c} 金幣<br>飽足 +${f}</button>`).join("")}</div>
   <p class="note" style="margin:0">吃東西會長大，等級 2、3、4 會學會新技能。</p><div class="row"><button class="gbtn lt" id="sX">關閉</button></div>`);
   else{const pk=curKey();
-    overlay(`<h3>裝扮　你有 ${G.coins} 金幣</h3>${tabs}<div class="shop">${ALLITEMS.filter(it=>it[5]?G.own.includes(it[0]):(it[0]!=="crown"||G.won)).map(([id,sl,nm,c,st])=>{const own=G.own.includes(id),on=G.wear[sl]===id,w=Object.assign({},G.wear,{[sl]:id});
+    overlay(`<h3>裝扮　你有 ${G.coins} 金幣</h3>${tabs}<div class="shop">${ALLITEMS.filter(it=>it[5]?G.own.includes(it[0]):(it[0]!=="crown"||anyWon())).map(([id,sl,nm,c,st])=>{const own=G.own.includes(id),on=G.wear[sl]===id,w=Object.assign({},G.wear,{[sl]:id});
       return `<button data-w="${id}" ${on?'style="border-color:#e0592a;border-width:3px"':""}><canvas class="mini" width="120" height="96" data-k="${pk}" data-m="${wearMods(w)}"></canvas><b>${nm}</b>${st?'<span class="pst">'+stars(st)+"</span>":""}${on?"穿著中":own?"已擁有":c+" 金幣"}</button>`}).join("")}</div>
     <div class="row"><button class="gbtn lt" id="sX">關閉</button></div>`);
     drawMinis();whenLoaded([...document.querySelectorAll("#gov canvas.mini")].map(c=>dressKey(c.dataset.k,c.dataset.m)),drawMinis)}
@@ -1777,12 +1661,12 @@ function shop(tab="food"){
     if(e.target.id==="sX"){closeOv();$("gov").onclick=null}};
 }
 function findW(w){return W.find(x=>x.w===w)}
-function pickLong(){const l=W.filter(x=>x.w.length>=8);return l[Math.floor(Math.random()*l.length)]}
+function pickLong(){const l=W.filter(x=>x.w.length>=8),p=l.length?l:[...W].sort((a,b)=>b.w.length-a.w.length).slice(0,5);return p[Math.floor(Math.random()*p.length)]}
 let MASTC={};
 function wordWeight(x,dex,miss,bonus){const e=MASTC[x.w];let w=!e?4:.12+Math.pow(1-mScore(e)/100,2)*3;if(miss.includes(x.w))w*=1.5;if(bonus.includes(x.g))w*=2;return w}
 let recentPick=[],sinceNew=0;
 function unseen(pool){const m=store.get("sp.mast",{});return pool.filter(x=>!m[x.w])}
-function pickWord(g){MASTC=store.get("sp.mast",{});const pool=g&&g!=="Z"?W.filter(x=>x.g===g):W,dex=store.get("sp.dex",{}),miss=store.get("sp.miss",[]),bonus=dailyGroups(),keep=Math.min(8,Math.floor(pool.length/2));
+function pickWord(g){MASTC=store.get("sp.mast",{});const pool=g?groupWords(g):W,dex=store.get("sp.dex",{}),miss=store.get("sp.miss",[]),bonus=dailyGroups(),keep=Math.min(8,Math.floor(pool.length/2));
   const fresh=pool.filter(x=>!MASTC[x.w]&&!recentPick.includes(x.w));
   if(fresh.length&&sinceNew>=2){const pick=fresh[Math.floor(Math.random()*fresh.length)];sinceNew=0;recentPick=[pick.w,...recentPick].slice(0,8);return pick}
   let ws=pool.map(x=>recentPick.slice(0,keep).includes(x.w)?0:wordWeight(x,dex,miss,bonus));let tot=ws.reduce((a,b)=>a+b,0);if(!tot){ws=pool.map(()=>1);tot=pool.length}let r=Math.random()*tot;
@@ -1798,7 +1682,8 @@ const ISLE={A:["人物島",0x9ccf7a,0xf3e2b8,.37,"house",.03,"b5523b","c9876b"],
  K:["規則島",0xb9c48f,0xeee6cf,.25,"rock",.1,"6b4a2f","a08a6a"],L:["動作島",0x92d17e,0xf6e8c4,.36,"tree",.3,"c0392b","e07a5f"],
  M:["時光島",0xe8d39a,0xfaf0d6,.13,"rock",.1,"8e6b1f","c4a35a"],N:["形容島",0xa9d6c9,0xf0f7f3,.47,"tree",.08,"1f7a7a","6ab0b0"],
  O:["魔法島",0x9b8fd6,0xece8fb,.7,"crystal",.82,"3a1f6b","8a6ad0"],Z:["最終島",0xe8c95a,0xfff4d0,.12,"crystal",.13,"1c1530","5a4a7a"]};
-const isleName=g=>ISLE[g]?.[0]||"";
+/* island name: the bank may give one (3rd field of a group); otherwise the group name. Slot names in ISLE only belong to the first (xmas150) batch */
+const isleName=k=>{const s=slotOf(k);if(s==="Z")return ISLE.Z[0];const gi=GALL[ikey(k)];return gi?(gi[2]||gi[0]):ISLE[s]?.[0]||""};
 /* ---- 屬性相剋：火剋風、風剋土、土剋雷、雷剋水、水剋火；光暗互剋。被剋不扣東西，原色寵物（el===""）沒有相剋 ---- */
 const BEATS={fire:"wind",wind:"earth",earth:"thunder",thunder:"water",water:"fire",light:"dark",dark:"light"};
 const EL_ALL=["fire","water","wind","thunder","earth","dark","light"];
@@ -1817,22 +1702,24 @@ function monShape(isl,rnd=Math.random){return pickOf(MON_SHAPES[isl]||MON_ALL,rn
 const monKey=(m,big)=>m.sh+(m.el&&ELEM_INFO[m.el]?"@"+m.el:"")+(big?"+hat:mcrown":"");
 function chartHtml(){const ch=["fire","wind","earth","thunder","water"],ei=e=>`<span class="ei">${PET_SVG.icon(e,26)}<small>${ELEM_INFO[e][0]}</small></span>`;
   return `<div class="elchart"><div class="elrow2">${ch.map(ei).join("<em>剋</em>")}<em>剋</em>${ei("fire")}</div><div class="elrow2">${ei("light")}<em>剋</em>${ei("dark")}<em>、</em>${ei("dark")}<em>剋</em>${ei("light")}<small>（光暗互剋）</small></div></div>`}
-const groupWords=g=>g==="Z"?W:W.filter(x=>x.g===g);
+const groupWords=k=>{const ik=ikey(k),b=BI[bankOf(ik)];if(!b)return[];return slotOf(ik)==="Z"?b.words:b.words.filter(x=>x.g===ik)};
 function collected(g){const d=store.get("sp.dex",{});return groupWords(g).filter(x=>(d[x.w]||0)>=3).length}
-function bossAwake(g){return g==="Z"||collected(g)>=Math.ceil(groupWords(g).length*.8)}
+function bossAwake(g){return slotOf(g)==="Z"||collected(g)>=Math.ceil(groupWords(g).length*.8)}
 function bossKey(g,el){const t=ISLE[g],e=el&&ELEM_INFO[el]?"@"+el:"";return g==="Z"?"boss"+e+"|1c1530|ffd94a+fx:aura":"boss"+e+"|"+t[6]+"|ffd94a"}
 function islandMap(){try{prewarm3d()}catch{}
-  const ks=Object.keys(GROUPS),daily=dailyGroups(),n=G.clr.length,unN={};for(const g of ks)unN[g]=unseen(groupWords(g)).length;
+  const daily=dailyGroups(),ks=Object.keys(GROUPS),unN={};for(const g of ks)unN[g]=unseen(groupWords(g)).length;
   const topNew=ks.filter(g=>unN[g]>0).sort((a,b)=>unN[b]-unN[a]).slice(0,2);
-  overlay(`<h3>選一座島探險　已解放 ${n} / 15</h3><p class="note" style="margin:0">每座島只考那一類的字。收服 80% 的字，島主就會醒來；打倒島主就解放這座島。島名下的圖示是怪物的主要屬性。</p>${chartHtml()}
-   <div class="isles">${ks.map(g=>{const c=collected(g),t=groupWords(g).length,done=G.clr.includes(g),aw=!done&&bossAwake(g);
-     return `<button data-i="${g}" class="${done?"done":""}" style="--ic:#${ISLE[g][6]}">${daily.includes(g)?'<span class="x2">×2</span>':""}<b>${isleName(g)}</b><span>${esc(GROUPS[g][0])}</span><span>收服 ${c}/${t}</span>${unN[g]?`<span class="unew">${topNew.includes(g)?"🆕 新字多・":""}還有 ${unN[g]} 個字沒見過</span>`:'<span class="unew ok">每個字都見過了</span>'}<span class="eli">${(ISLE_EL[g]||[]).map(e=>PET_SVG.icon(e,22)).join("")}</span><span class="st">${done?"✓ 已解放":aw?"島主醒了！":"島主睡覺中"}</span></button>`}).join("")}
-     <button data-i="Z" class="fin" ${n<15?"disabled":""}><b>最終島</b><span>${n<15?`解放 15 座島後開啟（還差 ${15-n} 座）`:G.won?"✓ 已破關，可以再挑戰":"最終魔王在等你！"}</span><span class="eli">怪物全屬性　魔王：${PET_SVG.icon("light",22)}或${PET_SVG.icon("dark",22)}</span></button></div>
+  const card=g=>{const sl=slotOf(g),gi=GROUPS[g],c=collected(g),t=groupWords(g).length,done=prog(bankOf(g)).clr.includes(sl),aw=!done&&bossAwake(g),nm=isleName(g),sub=nm!==gi[0]?gi[0]:gi[1];
+     return `<button data-i="${pubKey(g)}" class="${done?"done":""}" style="--ic:#${ISLE[sl][6]}">${daily.includes(g)?'<span class="x2">×2</span>':""}<b>${esc(nm)}</b>${sub?`<span>${esc(sub)}</span>`:""}<span>收服 ${c}/${t}</span>${unN[g]?`<span class="unew">${topNew.includes(g)?"🆕 新字多・":""}還有 ${unN[g]} 個字沒見過</span>`:'<span class="unew ok">每個字都見過了</span>'}<span class="eli">${(ISLE_EL[sl]||[]).map(e=>PET_SVG.icon(e,22)).join("")}</span><span class="st">${done?"✓ 已解放":aw?"島主醒了！":"島主睡覺中"}</span></button>`};
+  const fin=b=>{const n=clrN(b),t=BI[b].keys.length;return `<button data-i="${pubKey(b+":Z")}" class="fin" ${n<t?"disabled":""}><b>最終島</b><span>${n<t?`解放 ${t} 座島後開啟（還差 ${t-n} 座）`:prog(b).won?"✓ 已破關，可以再挑戰":"最終魔王在等你！"}</span><span class="eli">怪物全屬性　魔王：${PET_SVG.icon("light",22)}或${PET_SVG.icon("dark",22)}</span></button>`};
+  const sec=b=>`${MIXED?`<h4 class="ibank">${esc(BI[b].short)}<small>${BI[b].words.length} 個字・已解放 ${clrN(b)} / ${BI[b].keys.length}</small></h4>`:""}<div class="isles">${BI[b].keys.map(card).join("")}${fin(b)}</div>`;
+  overlay(`<h3>選一座島探險${MIXED?"　全部混合":`　已解放 ${clrN(CUR)} / ${BI[CUR].keys.length}`}</h3><p class="note" style="margin:0">每座島只考那一類的字。收服 80% 的字，島主就會醒來；打倒島主就解放這座島。島名下的圖示是怪物的主要屬性。${MIXED?"每一批單字的島分開解放。":""}</p>${chartHtml()}
+   ${SCOPE.map(sec).join("")}
    <div class="row"><button class="gbtn lt" id="iX">關閉</button></div>`);
-  $("gov").onclick=e=>{const b=e.target.closest("[data-i]");if(b&&!b.disabled){bringPet(b.dataset.i);return}if(e.target.id==="iX"){closeOv();$("gov").onclick=null}};
+  $("gov").onclick=e=>{const b=e.target.closest("[data-i]");if(b&&!b.disabled){bringPet(ikey(b.dataset.i));return}if(e.target.id==="iX"){closeOv();$("gov").onclick=null}};
 }
-function bringPet(g){
-  const ps=ISLE_EL[g]||[],list=petList(),cur=curKey();let k=cur;
+function bringPet(g){g=ikey(g);
+  const ps=ISLE_EL[slotOf(g)]||[],list=petList(),cur=curKey();let k=cur;
   const why=id=>{const e=id.split("@")[1];return e?ps.find(p=>beats(e,p)):""};
   const ord=[...list.filter(id=>why(id)),...list.filter(id=>!why(id))];
   overlay(`<h3>帶誰出門？</h3><p class="note" style="margin:0">${isleName(g)}的怪物${ps.length?"大多是"+ps.map(e=>PET_SVG.icon(e,20)+ELEM_INFO[e][0]).join("、")+"屬性":"每種屬性都有"}。標「推薦」的寵物屬性剋制牠們：答對金幣 ×1.5，打倒怪物多走 1 步。</p>${chartHtml()}
@@ -1846,13 +1733,13 @@ function bringPet(g){
     if(e.target.id==="bGo"){if(k!==cur){const[p,el]=k.split("@");G.pet=p;G.el=el||""}G.isl=g;gsave();closeOv();$("gov").onclick=null;hud();startIsland()}};
 }
 function startIsland(){try{newMaze();mode="maze";try{build3d()}catch(e){console.error(e);if(D&&D.R)D.R.domElement.remove();D=false}revealTraps();
-  toast(`來到${isleName(M.isl)}！${M.isl==="Z"?"最終魔王在出口等你":M.cleared?"這座島已經解放了":M.awake?"島主醒著，在出口等你":"島主還在睡覺"}`)}catch(e){showErr("迷宮",e)}hud()}
+  toast(`來到${MIXED?BI[M.bank].short+"・":""}${isleName(M.ik)}！${M.isl==="Z"?"最終魔王在出口等你":M.cleared?"這座島已經解放了":M.awake?"島主醒著，在出口等你":"島主還在睡覺"}`)}catch(e){showErr("迷宮",e)}hud()}
 function islandCleared(){
-  const g=M.isl;sfx("win");
-  if(g==="Z"){const first=!G.won;G.won=true;if(!G.own.includes("crown"))G.own.push("crown");G.wear.hat="crown";gsave();addCoins(first?100:20,"打倒最終魔王");if(first)addGem(3,"打倒最終魔王");
-    overlay(`<h3>破關了！</h3><div style="font-size:44px">👑</div><p>150 個字的島嶼全部解放，最終魔王也被你打倒了！<br>${first?"寵物戴上了「破關皇冠」，可以在商店的裝扮裡換。":"再次打倒最終魔王！"}</p><div class="row"><button class="gbtn" id="hm">回家</button></div>`)}
-  else{let fb="";if(!G.clr.includes(g)){G.clr.push(g);addGem(1,"第一次解放"+isleName(g));fb=isleBonus()}gsave();addCoins(20,"解放"+isleName(g));const n=G.clr.length;
-    overlay(`<h3>解放了${isleName(g)}！</h3><p>已解放 ${n} / 15 座島。${n===15?"<br><b>最終島開啟了！</b>":""}</p>${fb}<div class="row"><button class="gbtn" id="im">島嶼地圖</button><button class="gbtn lt" id="hm">回家</button></div>`)}
+  const g=M.isl,b=M.bank||bankOf(M.isl),ik=M.ik||ikey(g),p=prog(b);sfx("win");
+  if(g==="Z"){const first=!p.won;p.won=true;if(!G.own.includes("crown"))G.own.push("crown");G.wear.hat="crown";gsave();addCoins(first?100:20,"打倒最終魔王");if(first)addGem(3,"打倒最終魔王");
+    overlay(`<h3>破關了！</h3><div style="font-size:44px">👑</div><p>${esc(BI[b]?BI[b].short:"")} ${groupWords(ik).length} 個字的島嶼全部解放，最終魔王也被你打倒了！<br>${first?"寵物戴上了「破關皇冠」，可以在商店的裝扮裡換。":"再次打倒最終魔王！"}</p><div class="row"><button class="gbtn" id="hm">回家</button></div>`)}
+  else{let fb="";if(!p.clr.includes(g)){p.clr.push(g);addGem(1,"第一次解放"+isleName(ik));fb=isleBonus()}gsave();addCoins(20,"解放"+isleName(ik));const n=clrN(b),t=BI[b]?BI[b].keys.length:15;
+    overlay(`<h3>解放了${esc(isleName(ik))}！</h3><p>已解放 ${n} / ${t} 座島。${n===t?"<br><b>最終島開啟了！</b>":""}</p>${fb}<div class="row"><button class="gbtn" id="im">島嶼地圖</button><button class="gbtn lt" id="hm">回家</button></div>`)}
   $("gov").onclick=e=>{if(e.target.id==="hm"){closeOv();$("gov").onclick=null;mode="home";hud()}if(e.target.id==="im"){closeOv();$("gov").onclick=null;mode="home";hud();islandMap()}};
 }
 
@@ -1999,8 +1886,8 @@ function useCharge(){G.ch--;gsave();hud()}
 
 /* ---------- questions in the maze ---------- */
 function challenge(kind,key){
-  const g=M.isl,x=(kind==="m"||kind==="M")&&M.words[key]?M.words[key]:kind==="b"?M.bossQ[0]:pickWord(g);
-  const bossT=g==="Z"?`最終魔王！還要答對 ${M.bossQ.length} 題`:`${isleName(g)}的島主擋住出口！還要答對 ${M.bossQ.length} 題`;
+  const g=M.isl,ik=M.ik||ikey(g),x=(kind==="m"||kind==="M")&&M.words[key]?M.words[key]:kind==="b"?M.bossQ[0]:pickWord(ik);
+  const bossT=g==="Z"?`最終魔王！還要答對 ${M.bossQ.length} 題`:`${isleName(ik)}的島主擋住出口！還要答對 ${M.bossQ.length} 題`;
   const title={m:"小怪物擋路！答對就能打倒牠",M:"大怪物出現了！這題比較長",c:"寶箱上了鎖，答對就能打開",d:"答對擲骰子，答錯只能走 1 步",b:bossT,t:"傳送門！拼對就往出口跳 6 格",s:"小商人：拼對送你一顆蘋果",v:"藤蔓擋住路了！答對就能砍開",x:(TRAP_TXT[M.scn]||["陷阱","踩到陷阱了！答對就能躲開"])[1]}[kind];
   const peek=kind!=="b"&&skill(2),scare=kind==="m"&&skill(4);
   const mi=(kind==="m"||kind==="M")&&M.mon?M.mon[key]:null,mel=kind==="b"?(M.bossEl||""):mi?mi.el:"",adv=beats(G.el,mel),
@@ -2025,7 +1912,7 @@ function challenge(kind,key){
     else{if(kind==="m"||kind==="M"){M.steps=0;hud()}
       if(kind==="x"){M.steps=0;back=Math.min(2+(Math.random()<.5?1:0),(M.trail||[]).length);hud()}
       if(kind==="b"){M.steps=0;M.bossQ.push(M.bossQ.shift());M.hearts--;if(M.hearts<=0){M.hearts=3;M.px=M.sx||1;M.py=M.sy||1;if(M.trail)M.trail=[];if(D&&D.grp){D.vx=M.px;D.vy=M.py}
-          if(g==="Z"){M.bossQ=finalQ();setTimeout(()=>toast("愛心用完了，最終魔王恢復了，回到起點"),300)}else setTimeout(()=>toast("愛心用完了，回到起點（島主的傷還在）"),300)}hud()}
+          if(g==="Z"){M.bossQ=finalQ(M.bank||bankOf(M.ik));setTimeout(()=>toast("愛心用完了，最終魔王恢復了，回到起點"),300)}else setTimeout(()=>toast("愛心用完了，回到起點（島主的傷還在）"),300)}hud()}
       $("gR").innerHTML=`<div class="fb no"><div style="font-weight:800">答錯了，正確是：</div><div class="w en">${esc(x.w)}</div><div class="note">你打的：${esc(a.value)||"（空白）"}</div><div class="note">${{m:"怪物擋住了，這回合停在這裡",M:"大怪物擋住了，這回合停在這裡",c:"寶箱還鎖著，下次再試",d:"這回合只能走 1 步",b:"島主反擊！扣 1 顆愛心",t:"傳送門關上了",s:"商人走掉了",v:"藤蔓還纏著，下次再試",x:`往回退 ${back} 格，這回合結束`}[kind]}</div></div>`}
     a.hidden=true;$("gHint").hidden=true;const nt=$("gov").querySelector(".gbox>.note");if(nt)nt.hidden=true;$("gOk").focus({preventScroll:true});$("gOk").scrollIntoView({block:"nearest"})};
   a.onkeydown=e=>{if(e.key!=="Enter")return;if(e.isComposing||e.keyCode===229){setTimeout(()=>{if(!done)go()},120);return}e.preventDefault();if(Date.now()>lockT)go()};
@@ -2068,14 +1955,16 @@ function move(dx,dy){
   if(nx===M.ex&&ny===M.ey&&M.boss>0){challenge("b");return}
   if(M.trail){M.trail.push([M.px,M.py]);if(M.trail.length>40)M.trail.shift()}M.px=nx;M.py=ny;M.steps--;sfx("step");hud();revealTraps();
   if(th==="q"){delete M.things[key];thingGone(key);qEvent();return}
-  if(nx===M.ex&&ny===M.ey){M.steps=0;taskInc("exit");addCoins(5+G.clr.length*2,"走出迷宮");const g=M.isl,c=collected(g),t=groupWords(g).length,need=Math.ceil(t*.8)-c;
-    overlay(`<h3>走出${isleName(g)}的迷宮了！</h3><p>${G.clr.includes(g)?"這座島已經解放了，可以繼續在這裡練字。":`島主還在睡覺。這座島收服 ${c} / ${t} 個字，再收服 ${need} 個（同一個字答對 3 次）島主就會醒來。`}</p>
+  if(nx===M.ex&&ny===M.ey){M.steps=0;taskInc("exit");const g=M.isl,ik=M.ik||ikey(g),b=bankOf(ik);addCoins(5+clrN(b)*2,"走出迷宮");const c=collected(ik),t=groupWords(ik).length,need=Math.ceil(t*.8)-c;
+    overlay(`<h3>走出${esc(isleName(ik))}的迷宮了！</h3><p>${prog(b).clr.includes(g)?"這座島已經解放了，可以繼續在這裡練字。":`島主還在睡覺。這座島收服 ${c} / ${t} 個字，再收服 ${need} 個（同一個字答對 3 次）島主就會醒來。`}</p>
       <div class="row"><button class="gbtn" id="nx">再探一次</button><button class="gbtn lt" id="im">換一座島</button><button class="gbtn lt" id="hm">回家</button></div>`);
     $("gov").onclick=e=>{const id=e.target.id;if(!["nx","im","hm"].includes(id))return;closeOv();$("gov").onclick=null;if(id==="nx")startIsland();else{mode="home";hud();if(id==="im")islandMap()}}}
 }
-function finalQ(){return shuffle([...W]).slice(0,15)}
+function finalQ(b){return shuffle([...(BI[b]||BI[SCOPE[0]]).words]).slice(0,15)}
+/* the island to open: G.isl ("<bank>:<slot>", or a bare letter from older saves) if it belongs to a bank on screen, else the first island */
+function curIsle(){const k=ikey(G.isl||"A"),b=bankOf(k);return SCOPE.includes(b)&&(slotOf(k)==="Z"||BI[b].keys.includes(k))?k:BI[SCOPE[0]].keys[0]}
 function newMaze(){
-  const isl=ISLE[G.isl]?G.isl:"A",fin=isl==="Z",scn=sceneOf(isl);
+  const ik=curIsle(),bank=bankOf(ik),isl=slotOf(ik),fin=isl==="Z",scn=sceneOf(isl);
   let W2,g,ex,ey,sx=1,sy=1,hgt=null,stairs=[];
   if(scn==="tower")({W2,g,hgt,stairs,sx,sy,ex,ey}=towerGrid());else{
   const n=fin?10:6+Math.floor(Math.random()*3);W2=2*n+1;g=Array.from({length:W2},()=>Array(W2).fill(1));const st=[[1,1]];g[1][1]=0;
@@ -2090,15 +1979,15 @@ function newMaze(){
   const things={};const put=(k,c)=>{for(let i=0;i<c&&free.length;i++){const[x,y]=free.pop();things[x+","+y]=k}};
   put("m",fin?8:4+Math.floor(Math.random()*3));put("c",3);put("q",2+Math.floor(Math.random()*2));
   /* monsters carry a word from this island: words you got wrong come first; long words make big monsters */
-  const pool=groupWords(isl),miss=shuffle(store.get("sp.miss",[]).map(findW).filter(x=>x&&pool.includes(x)));
-  const words={},used=new Set();for(const k of Object.keys(things))if(things[k]==="m"){let w=miss.pop();for(let i=0;!w||used.has(w.w)&&i<6;i++)w=pickWord(isl);used.add(w.w);words[k]=w;if(w.w.length>=9)things[k]="M"}
-  const cleared=G.clr.includes(isl)&&!fin,awake=!cleared&&bossAwake(isl);let bossQ=[];
-  if(awake){if(fin)bossQ=finalQ();else{const d=store.get("sp.dex",{});bossQ=shuffle(pool.filter(x=>(d[x.w]||0)<3));if(bossQ.length<3)bossQ.push(...shuffle(pool.filter(x=>!bossQ.includes(x))).slice(0,3-bossQ.length))}}
+  const pool=groupWords(ik),miss=shuffle(store.get("sp.miss",[]).map(findW).filter(x=>x&&pool.includes(x)));
+  const words={},used=new Set();for(const k of Object.keys(things))if(things[k]==="m"){let w=miss.pop();for(let i=0;!w||used.has(w.w)&&i<6;i++)w=pickWord(ik);used.add(w.w);words[k]=w;if(w.w.length>=9)things[k]="M"}
+  const cleared=prog(bank).clr.includes(isl)&&!fin,awake=!cleared&&bossAwake(ik);let bossQ=[];
+  if(awake){if(fin)bossQ=finalQ(bank);else{const d=store.get("sp.dex",{});bossQ=shuffle(pool.filter(x=>(d[x.w]||0)<3));if(bossQ.length<3)bossQ.push(...shuffle(pool.filter(x=>!bossQ.includes(x))).slice(0,3-bossQ.length))}}
   /* monster elements + shapes (old saves/mazes without M.mon fall back to plain monsters with no element) */
   const mon={};for(const k of Object.keys(things))if(things[k]==="m"||things[k]==="M")mon[k]={sh:monShape(isl),el:monEl(isl)};
   const bossEl=isl==="Z"?(Math.random()<.5?"light":"dark"):(ISLE_EL[isl]||[])[0]||"";
   const xt=scn?sceneExtras(scn,g,things,ex,ey,sx,sy,hgt):{trap:null,bridge:[],ice:[]};
-  M={g,W:W2,px:sx,py:sy,sx,sy,ex,ey,things,words,steps:0,isl,awake,cleared,bossQ,boss:bossQ.length,hearts:3,mon,bossEl,scn,hgt,stairs,trap:xt.trap,bridge:xt.bridge,ice:xt.ice,trail:[]};
+  M={g,W:W2,px:sx,py:sy,sx,sy,ex,ey,things,words,steps:0,isl,ik,bank,awake,cleared,bossQ,boss:bossQ.length,hearts:3,mon,bossEl,scn,hgt,stairs,trap:xt.trap,bridge:xt.bridge,ice:xt.ice,trail:[]};
 }
 function hud(){
   $("gCoins").textContent=G.coins;$("gGem").textContent=G.gem||0;$("gFull").style.width=Math.round(G.full)+"%";$("gLv").textContent=plevel();
@@ -2129,7 +2018,7 @@ hud();
 
 /* word collection */
 function mCls(sc){return sc>=80?"mg":sc>=40?"my":"mr"}
-function renderDex(){const d=store.get("sp.dex",{}),MS=store.get("sp.mast",{});const wk=weakest(10).filter(x=>MS[x.w]&&mScore(MS[x.w])<80);$("weak10").innerHTML=wk.length?"最不熟的字："+wk.map(x=>`<button class=\"chip en\" data-w=\"${esc(x.w)}\">${esc(x.w)} ${mScore(MS[x.w])}</button>`).join(" "):"";const got=W.filter(x=>(d[x.w]||0)>=3).length;$("dexN").textContent=`已收服 ${got} / ${W.length}`;
+function renderDex(){const d=store.get("sp.dex",{}),MS=store.get("sp.mast",{});const wk=weakest(10).filter(x=>MS[x.w]&&mScore(MS[x.w])<80);$("weak10").innerHTML=wk.length?"最不熟的字："+wk.map(x=>`<button class=\"chip en\" data-w=\"${esc(x.w)}\">${esc(x.w)} ${mScore(MS[x.w])}</button>`).join(" "):"";const got=W.filter(x=>(d[x.w]||0)>=3).length;$("dexN").textContent=`已收服 ${got} / ${W.length}`;$("dexAll").textContent=W.length;
   $("dexG").innerHTML=W.map(x=>{const n=Math.min(3,d[x.w]||0);const sc=mScore(MS[x.w]),mc=MS[x.w]?mCls(sc):"";return n>=3?`<button class="got ${mc}" data-w="${esc(x.w)}" title="熟悉度 ${sc}"><b class="en">${esc(x.w)}</b><span>${esc(x.zh)}</span><i class="ms">熟悉度 ${sc}</i></button>`
     :`<button disabled class="${mc}"><b class="en">? ? ?</b><span>${esc(x.zh)}</span> <i>${"●".repeat(n)}${"○".repeat(3-n)}</i></button>`}).join("")}
 $("dexG").onclick=e=>{const b=e.target.closest("[data-w]");if(b)say(b.dataset.w)};$("weak10").onclick=e=>{const b=e.target.closest("[data-w]");if(b)say(b.dataset.w)};
@@ -2162,9 +2051,20 @@ setInterval(bkRemind,60000);
 /* ---------- race: same 10 words for everyone with the same race code; fastest total time wins ---------- */
 const RACE_N=10,PEN_WRONG=5000,PEN_HINT=3000,SALT="xmas-spell-150";
 function h32(str){let h=2166136261;for(const ch of str){h^=ch.charCodeAt(0);h=Math.imul(h,16777619)>>>0}return h}
-function raceWords(code){let a=h32("race:"+code)||1;const rnd=()=>{a=(a+0x6D2B79F5)>>>0;let t=a;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296};
-  const ws=[...W];for(let i=ws.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[ws[i],ws[j]]=[ws[j],ws[i]]}return ws.slice(0,RACE_N)}
+function raceWords(code){code=raceParse(code,OLD_TAG).full;const pool=racePool(raceTag(code));if(!pool)return null;let a=h32("race:"+code)||1;const rnd=()=>{a=(a+0x6D2B79F5)>>>0;let t=a;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296};
+  const ws=[...pool];for(let i=ws.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[ws[i],ws[j]]=[ws[j],ws[i]]}return ws.slice(0,RACE_N)}
 const raceCode=s=>String(s||"").toUpperCase().replace(/[^0-9A-Z]/g,"").slice(0,12);
+/* race codes carry the bank: "<TAG>/<CODE>" (TAG = bank id in capitals, ALL = every bank mixed). A code without a tag is the first
+   batch (xmas150), so old codes, records and result codes keep working; for xmas150 the bare code is also how it is stored. */
+const OLD_TAG=OLD_BANK.toUpperCase(),bankTag=b=>b==="all"?"ALL":String(b).toUpperCase();
+function raceParse(input,defTag){const s=String(input||"").toUpperCase().trim(),i=s.indexOf("/");
+  const tag=i>=0?s.slice(0,i).replace(/[^0-9A-Z_-]/g,""):defTag,code=raceCode(i>=0?s.slice(i+1):s);
+  return{tag,code,full:!code?"":tag===OLD_TAG?code:tag+"/"+code}}
+const raceTag=full=>String(full).includes("/")?String(full).split("/")[0]:OLD_TAG;
+const raceShow=full=>!full?"":String(full).includes("/")?full:OLD_TAG+"/"+full;
+const raceBankName=tag=>tag==="ALL"?"全部混合":(BANKS.find(b=>bankTag(b.id)===tag)||{}).short||"";
+function racePool(tag){if(tag==="ALL"){const seen=new Set(),out=[];for(const b of BANKS)for(const x of b.words)if(!seen.has(x.w)){seen.add(x.w);out.push(x)}return out}
+  const b=BANKS.find(b=>bankTag(b.id)===tag);return b?b.words:null}
 function defCode(){const d=new Date();return"DAY"+String(d.getMonth()+1).padStart(2,"0")+String(d.getDate()).padStart(2,"0")}
 const fmtS=ms=>(ms/1000).toFixed(1)+" 秒";
 function resultCode(r){const body={v:1,n:r.n,c:r.c,t:r.t,e:r.e,h:r.h,d:r.d};const k=h32(SALT+JSON.stringify(body)).toString(36);return btoa(unescape(encodeURIComponent(JSON.stringify({...body,k}))))}
@@ -2173,16 +2073,19 @@ function lbFor(code){return(store.get("sp.raceLB",{})[code]||[]).slice().sort((a
 function lbHtml(code){const lb=lbFor(code);return lb.length?`<table class="rtab"><tr><th>名次</th><th>名字</th><th>時間</th><th>錯</th></tr>${lb.slice(0,10).map((r,i)=>`<tr><td>${i+1}</td><td>${esc(r.n)}</td><td>${fmtS(r.t)}</td><td>${r.e}</td></tr>`).join("")}</table>`:'<p class="note">這台裝置還沒有人比過這個比賽碼。</p>'}
 let RC=null;
 function raceSetup(){clearInterval(RC&&RC.iv);RC=null;$("setup").hidden=true;$("run").hidden=false;
-  const name=store.get("sp.raceName","")||G.name||"",code=store.get("sp.raceCode","")||defCode();
+  const name=store.get("sp.raceName","")||G.name||"",defTag=bankTag(CUR),last=store.get("sp.raceCode",""),code=last&&raceTag(last)===defTag?raceParse(last,defTag).code||String(last).split("/").pop():defCode();
   $("run").innerHTML=`<div class="res race"><h3 style="margin:0">🏁 拼字比賽</h3><p class="note">看中文打英文，10 題，比誰最快。答錯要改到對才能下一題，每錯一次加 5 秒；用提示加 3 秒。<br>同一個比賽碼，大家拿到的 10 個字一樣。老師或家長可以指定比賽碼。</p>
   <label for="rcName">名字</label><input id="rcName" maxlength="12" value="${esc(name)}" autocomplete="off">
-  <label for="rcCode">比賽碼</label><input id="rcCode" class="en" maxlength="12" value="${esc(code)}" autocomplete="off" autocapitalize="characters">
+  <label for="rcCode">比賽碼</label><input id="rcCode" class="en" maxlength="28" value="${esc(code)}" autocomplete="off" autocapitalize="characters">
+  <p class="note rcfull" id="rcFull"></p>
   <div class="row" style="margin-top:12px"><button class="btn" id="rcGo">開始比賽</button><button class="btn alt" id="rcJudge">裁判：看成績碼排名</button><button class="btn alt" id="rcBack">回設定</button></div>
-  <h4 style="margin:16px 0 0">這台裝置的排行榜（<span id="rcLbC">${esc(code)}</span>）</h4><div id="rcLb">${lbHtml(raceCode(code))}</div>
+  <h4 style="margin:16px 0 0">這台裝置的排行榜（<span id="rcLbC"></span>）</h4><div id="rcLb"></div>
   <p class="note">好幾個人輪流用同一台比：每個人輸入自己的名字再按開始，排行榜會一起排。</p></div>`;
-  $("rcCode").oninput=()=>{const c=raceCode($("rcCode").value);$("rcLbC").textContent=c;$("rcLb").innerHTML=lbHtml(c)};
+  const upd=()=>{const r=raceParse($("rcCode").value,defTag),nm=raceBankName(r.tag),other=[...BANKS.map(b=>bankTag(b.id)),...(BANKS.length>1?["ALL"]:[])].find(t=>t!==r.tag);$("rcLbC").textContent=raceShow(r.full);$("rcLb").innerHTML=r.full?lbHtml(r.full):"";
+    $("rcFull").innerHTML=!r.code?"":nm?`題庫：<b>${esc(nm)}</b>　完整比賽碼 <b class="en">${esc(raceShow(r.full))}</b>（傳給別人時給這個，大家才會考一樣的字）。${other?`<br>想比別的題庫，在碼前面加題庫代號，例如 ${esc(other)}/${esc(r.code)}，或在最上面換題庫。`:""}`:`<span style="color:#e5534b">這台裝置沒有「${esc(r.tag)}」這個題庫，請確認比賽碼，或重新整理網頁。</span>`};
+  $("rcCode").oninput=upd;upd();
   $("rcBack").onclick=()=>{$("run").hidden=true;$("setup").hidden=false};$("rcJudge").onclick=raceJudge;
-  $("rcGo").onclick=()=>{const n=$("rcName").value.trim().slice(0,12),c=raceCode($("rcCode").value);if(!n){$("rcName").focus();return}if(!c){$("rcCode").focus();return}
+  $("rcGo").onclick=()=>{const n=$("rcName").value.trim().slice(0,12),c=raceParse($("rcCode").value,defTag).full;if(!n){$("rcName").focus();return}if(!c||!raceWords(c)){$("rcCode").focus();return}
     store.set("sp.raceName",n);store.set("sp.raceCode",c);unlockTTS();raceStart(n,c)}}
 /* iPad Safari only lets speech start from a tap; a silent utterance inside the tap unlocks later timer-started speech (race countdown) */
 function unlockTTS(){if(!hasTTS)return;try{const u=new SpeechSynthesisUtterance(" ");u.volume=0;speechSynthesis.speak(u)}catch(e){}}
@@ -2208,7 +2111,7 @@ function raceEnd(){clearInterval(RC.iv);const r={n:RC.n,c:RC.c,t:raceNow(),e:RC.
   const lb=store.get("sp.raceLB",{});lb[r.c]=[...(lb[r.c]||[]),{n:r.n,t:r.t,e:r.e,at:r.d}].sort((a,b)=>a.t-b.t).slice(0,30);store.set("sp.raceLB",lb);
   if(nb&&old&&store.get("sp.raceGem","")!==today()){store.set("sp.raceGem",today());addGem(1,"比賽打破自己的紀錄")}
   const slow=per.map((t,i)=>[t,i]).sort((a,b)=>b[0]-a[0]).slice(0,3).map(x=>x[1]),code=resultCode(r);sfx(nb?"win":"ok");
-  $("run").innerHTML=`<div class="res race"><div class="note">${esc(r.n)}　比賽碼 ${esc(r.c)}</div><div class="big">${fmtS(r.t)}</div>
+  $("run").innerHTML=`<div class="res race"><div class="note">${esc(r.n)}　比賽碼 ${esc(raceShow(r.c))}（${esc(raceBankName(raceTag(r.c)))}）</div><div class="big">${fmtS(r.t)}</div>
   <div style="font-size:18px;font-weight:700">${nb?(old?"打破自己的紀錄！":"第一次完成這個比賽碼！"):"最佳紀錄 "+fmtS(old.t)}</div><div class="note">答錯 ${r.e} 次（+${r.e*5} 秒）、提示 ${r.h} 次（+${r.h*3} 秒）</div>
   <table class="rtab"><tr><th>#</th><th>單字</th><th>用時</th></tr>${RC.words.map((x,i)=>`<tr class="${slow.includes(i)?"slow":""}"><td>${i+1}</td><td class="en">${esc(x.w)} <span class="note">${esc(x.zh)}</span></td><td>${fmtS(per[i])}</td></tr>`).join("")}</table>
   <p class="note">紅色是最慢的 3 個字，多練幾次會更快。</p>
@@ -2224,7 +2127,7 @@ function raceJudge(){$("run").innerHTML=`<div class="res race"><h3 style="margin
   $("jdGo").onclick=()=>{const parts=$("jdIn").value.split(/\s+/).filter(Boolean);let bad=0;const by={};
     for(const p of parts){const o=readResult(p);if(!o){bad++;continue}(by[o.c]=by[o.c]||[]).push(o)}
     $("jdOut").innerHTML=(bad?`<p class="note" style="color:#e5534b">有 ${bad} 個成績碼看不懂或被改過，沒有算進排名。</p>`:"")+(Object.keys(by).length?Object.entries(by).map(([c,rs])=>{const seen={};const best=rs.sort((a,b)=>a.t-b.t).filter(r=>{const k=r.n;if(seen[k])return false;return seen[k]=1});
-      return`<h4 style="margin:12px 0 0">比賽碼 ${esc(c)}（${best.length} 人）</h4><table class="rtab"><tr><th>名次</th><th>名字</th><th>時間</th><th>錯</th><th>提示</th></tr>${best.map((r,i)=>`<tr><td>${i+1}</td><td>${esc(r.n)}</td><td>${fmtS(r.t)}</td><td>${r.e}</td><td>${r.h}</td></tr>`).join("")}</table>`}).join(""):'<p class="note">還沒有可以排名的成績碼。</p>')}}
+      return`<h4 style="margin:12px 0 0">比賽碼 ${esc(raceShow(c))}（${best.length} 人）</h4><table class="rtab"><tr><th>名次</th><th>名字</th><th>時間</th><th>錯</th><th>提示</th></tr>${best.map((r,i)=>`<tr><td>${i+1}</td><td>${esc(r.n)}</td><td>${fmtS(r.t)}</td><td>${r.e}</td><td>${r.h}</td></tr>`).join("")}</table>`}).join(""):'<p class="note">還沒有可以排名的成績碼。</p>')}}
 $("goRace").onclick=raceSetup;
 /* daily gem for opening the game */
 if(store.get("sp.gemDay","")!==today()){store.set("sp.gemDay",today());setTimeout(()=>addGem(1,"今天第一次來玩"),1500)}
@@ -2233,7 +2136,16 @@ if(store.get("sp.debug",0))window.__g={get M(){return M},move,get D(){return D},
   gacha,gachaStar,gachaRoll,gachaGive,gachaPull,gachaFree,gachaReveal,exchangePet,exchangeAcc,checkDexGems,petDexCount,renderPetDex,pickPet,petList,curKey,revealCard,chestBonus,isleBonus,islandCleared,challenge,
   beats,BEATS,EL_ALL,ISLE_EL,MON_SHAPES,MON_ALL,monEl,monShape,monKey,bossKey,newMaze,bringPet,chartHtml,ISLE,exchangeScreen,get EXS(){return EXS},
   PET_INFO,ACC_INFO,ELEM_INFO,PET_SVG,STAR_P,FRAG,EXC,ACC_POOL,OLD5,petsOfStar,accsOfStar,accInfo,petPrice,accPrice,hud,gsave,drawPet,sticker,
-  sceneOf,setScene:s=>{SCN_FORCE=s},revealTraps,retreat,floorH,distFrom,towerGrid};
+  sceneOf,setScene:s=>{SCN_FORCE=s},revealTraps,retreat,floorH,distFrom,towerGrid,
+  BANKS,BI,CUR,SCOPE,GROUPS,groupWords,ikey,prog,clrN,raceWords,raceParse,raceShow,weakest,unseen,finalQ,curIsle};
+/* word bank menu in the header: newest batch first, then 全部混合. Switching saves the choice and reloads (a running maze or quiz is not saved anyway, so ask first) */
+{const sel=$("bankSel"),opts=BANKS.map(b=>[b.id,`${b.short}（${b.words.length} 字）`]);
+  if(BANKS.length>1)opts.push(["all",`全部混合（${new Set(BANKS.flatMap(b=>b.words.map(x=>x.w))).size} 字）`]);
+  sel.innerHTML=opts.map(([v,t])=>`<option value="${v}">${esc(t)}</option>`).join("");sel.value=CUR;
+  sel.onchange=()=>{const v=sel.value;if(v===CUR)return;const busy=mode==="maze"||!$("run").hidden;
+    if(busy&&!confirm("換題庫會結束現在的探險或小考（金幣、收服的字都已經存好了）。要換嗎？")){sel.value=CUR;return}
+    store.set("sp.bank",v);location.reload()};
+  $("hTitle").textContent=bankTitle();document.title=bankTitle();$("fAll").textContent=`全部 ${W.length} 個`}
 /* tabs */
 document.addEventListener("click",e=>{const c=e.target.closest("#dailyQ .dcard");if(!c)return;fillRange();$("oRange").value=c.dataset.g;$("go").scrollIntoView({block:"center",behavior:"smooth"});$("go").focus({preventScroll:true})});
 function route(){renderCards();renderTasks();if($("earnN"))$("earnN").textContent=" "+earnNote();const h=["#learn","#quiz","#game"].includes(location.hash)?location.hash:"#learn";
