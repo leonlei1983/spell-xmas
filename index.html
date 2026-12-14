@@ -517,7 +517,7 @@ function ask(){
   const qm=timed?"zh":opt.mode,qin=timed?"type":opt.input;
   const prompt=qm==="listen"
     ?`<div class="ask"><button class="play" id="pl" aria-label="再聽一次">${SPK}</button><div><div style="font-weight:700;font-size:20px">聽聽看，寫出這個字</div><div class="note">再按一次會唸慢一點</div></div></div>`
-    :`<div class="ask"><div><div class="zh">${esc(x.zh)}</div><div class="pos">${esc(x.pos)}　寫出英文單字</div></div><button class="btn alt sm" id="pl">聽發音（偷看）</button></div>`;
+    :`<div class="ask"><div><div class="zh">${esc(x.zh)}</div><div class="pos">${esc(x.pos)}　寫出英文單字</div></div><button class="play" id="pl" aria-label="再聽一次">${SPK}</button></div>`;
   const input=qin==="type"
     ?`<input class="ans en" id="ans" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" aria-label="寫出單字"><div class="row"><button class="btn" id="chk">送出</button><button class="btn alt" id="hn">提示</button><button class="btn alt" id="sk">跳過</button></div>`
     :`<div class="pad" id="pad"><div class="ln t"></div><div class="ln m"></div><div class="ln b"></div><div class="ln d"></div><canvas id="cv"></canvas></div><p class="note" style="margin:-6px 0 0">照英文作業本的四線寫：小寫字母坐在紅線上，a、c、e 這類字母寫在中間兩條線之間，b、d、h 往上碰到第一條線，g、p、y 往下碰到最下面的虛線。</p><div class="row"><button class="btn" id="chk">對答案</button><button class="btn alt" id="clr">擦掉重寫</button><button class="btn alt" id="hn">提示</button></div>`;
@@ -531,7 +531,7 @@ function ask(){
     const a=$("ans");a.focus();a.onkeydown=e=>{if(e.key!=="Enter")return;if(e.isComposing||e.keyCode===229){setTimeout(()=>{if(!done)check(a.value)},120);return}e.preventDefault();done?next():check(a.value)};
     $("chk").onclick=()=>done?next():check(a.value);$("sk").onclick=()=>{if(!done)check("")};
   }else{setupPad();$("clr").onclick=clearPad;$("chk").onclick=()=>{if(!done)reveal()}}
-  if(qm==="listen")say(x.w); /* iPad Safari: speak inside the tap, no timer */
+  say(x.w); /* every question is read aloud (zh mode too); iPad Safari: speak inside the tap, no timer */
 }
 const norm=s=>s.normalize("NFKC").toLowerCase().replace(/[’‘]/g,"'").replace(/[^a-z' -]/g,"").replace(/\s+/g," ").trim();
 function diff(got,want){return [...want].map((c,i)=>got[i]===c?esc(c):`<span class="x">${esc(c)}</span>`).join("")}
@@ -2183,7 +2183,9 @@ function raceSetup(){clearInterval(RC&&RC.iv);RC=null;$("setup").hidden=true;$("
   $("rcCode").oninput=()=>{const c=raceCode($("rcCode").value);$("rcLbC").textContent=c;$("rcLb").innerHTML=lbHtml(c)};
   $("rcBack").onclick=()=>{$("run").hidden=true;$("setup").hidden=false};$("rcJudge").onclick=raceJudge;
   $("rcGo").onclick=()=>{const n=$("rcName").value.trim().slice(0,12),c=raceCode($("rcCode").value);if(!n){$("rcName").focus();return}if(!c){$("rcCode").focus();return}
-    store.set("sp.raceName",n);store.set("sp.raceCode",c);raceStart(n,c)}}
+    store.set("sp.raceName",n);store.set("sp.raceCode",c);unlockTTS();raceStart(n,c)}}
+/* iPad Safari only lets speech start from a tap; a silent utterance inside the tap unlocks later timer-started speech (race countdown) */
+function unlockTTS(){if(!hasTTS)return;try{const u=new SpeechSynthesisUtterance(" ");u.volume=0;speechSynthesis.speak(u)}catch(e){}}
 function raceStart(n,c){const words=raceWords(c),best=(store.get("sp.race",{})[c]||null);RC={n,c,words,qi:0,pen:0,e:0,h:0,splits:[],t0:0,best,iv:0,hinted:false};
   let k=3;const tick=()=>{$("run").innerHTML=`<div class="res"><div class="note">${esc(n)} 準備好了嗎？</div><div class="rbig">${k||"開始！"}</div></div>`;sfx(k?"tick":"win");
     if(k-->0)setTimeout(tick,800);else setTimeout(()=>{RC.t0=Date.now();RC.iv=setInterval(raceClock,100);raceAsk()},500)};tick()}
@@ -2192,10 +2194,10 @@ function raceClock(){if(!RC||!$("rcClk"))return;const t=raceNow();$("rcClk").tex
 function raceAsk(){const x=RC.words[RC.qi];RC.hinted=false;RC.wrongNow=false;askT=Date.now();askHint=false;
   $("run").innerHTML=`<div class="prog"><span>${esc(RC.n)}　第 ${RC.qi+1} / ${RACE_N} 題</span><span class="rclock" id="rcClk">${fmtS(raceNow())}</span></div>
   <div class="rtr"><i class="me" style="width:${RC.qi/RACE_N*100}%"></i>${RC.best?`<i class="gh" id="rcGh" style="width:0"></i>`:""}</div>${RC.best?`<div class="note">灰色是你在這個比賽碼的最佳紀錄 ${fmtS(RC.best.t)}</div>`:""}
-  <div class="qtag"><div class="ask"><div><div class="zh">${esc(x.zh)}</div><div class="pos">${esc(x.pos)}　寫出英文單字</div></div></div><div class="hint en" id="rcHint"></div>
+  <div class="qtag"><div class="ask"><div><div class="zh">${esc(x.zh)}</div><div class="pos">${esc(x.pos)}　寫出英文單字</div></div><button class="play" id="rcPl" aria-label="再聽一次">${SPK}</button></div><div class="hint en" id="rcHint"></div>
   <input class="ans en" id="rcA" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" aria-label="寫出單字">
   <div class="row"><button class="btn" id="rcOk">送出</button><button class="btn alt" id="rcHn">提示（+3 秒）</button><button class="btn alt" id="rcQuit">放棄</button></div><div id="rcFb"></div></div>`;
-  const a=$("rcA");a.focus();raceClock();
+  const a=$("rcA");a.focus();raceClock();$("rcPl").onclick=()=>{say(x.w);a.focus()};say(x.w);
   const sub=()=>{const v=norm(a.value);if(!v)return;if(v===x.w){if(!RC.wrongNow)mark(true,x);RC.wrongNow=false;sfx("ok");RC.splits.push(raceNow());RC.qi++;RC.qi<RACE_N?raceAsk():raceEnd()}
     else{if(!RC.wrongNow)mark(false,x);RC.wrongNow=true;RC.e++;RC.pen+=PEN_WRONG;sfx("no");raceClock();$("rcFb").innerHTML=`<div class="fb no"><b>不對，+5 秒，再拼一次</b></div>`;a.select()}};
   a.onkeydown=e=>{if(e.key!=="Enter")return;if(e.isComposing||e.keyCode===229){setTimeout(sub,120);return}e.preventDefault();sub()};
@@ -2215,7 +2217,7 @@ function raceEnd(){clearInterval(RC.iv);const r={n:RC.n,c:RC.c,t:raceNow(),e:RC.
   <h4 style="margin:12px 0 0">這台裝置的排行榜</h4>${lbHtml(r.c)}</div>`;
   const c=r.c,n=r.n;RC=null;
   $("rcCopy").onclick=async()=>{try{await navigator.clipboard.writeText(code);toast("已複製成績碼")}catch{$("rcCodeOut").select()}};
-  $("rcAgain").onclick=()=>raceStart(n,c);$("rcNext").onclick=()=>{store.set("sp.raceName","");raceSetup()};$("rcBack2").onclick=()=>{$("run").hidden=true;$("setup").hidden=false}}
+  $("rcAgain").onclick=()=>{unlockTTS();raceStart(n,c)};$("rcNext").onclick=()=>{store.set("sp.raceName","");raceSetup()};$("rcBack2").onclick=()=>{$("run").hidden=true;$("setup").hidden=false}}
 function raceJudge(){$("run").innerHTML=`<div class="res race"><h3 style="margin:0">裁判：成績碼排名</h3><p class="note">把每個人的成績碼貼在下面，一行一個（直接整段貼上也可以），按「排名」。被改過的成績碼會標出來。</p>
   <textarea id="jdIn" rows="8"></textarea><div class="row"><button class="btn" id="jdGo">排名</button><button class="btn alt" id="jdBack">回比賽</button></div><div id="jdOut"></div></div>`;
   $("jdBack").onclick=raceSetup;
