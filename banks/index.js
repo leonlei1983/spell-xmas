@@ -1,5 +1,6 @@
 /* 題庫清單：新的一批排最前面（第一個就是預設題庫）。
-   加新的一批單字：1. 照 xmas150.js 的格式寫 banks/<id>.js　2. 跑 python3 tools/check_bank.py banks/<id>.js　3. 在下面這一行最前面加上 "<id>"
+   加新的一批單字：寫一份純文字單字表，跑 node tools/new_bank.js 單字表.txt --add
+   （會產生 banks/<id>.js、檢查格式、加到下面這一行最前面）。格式見 README。
    index.html 不用改。 */
 window.SP_BANK_LIST = ["xmas150"];
 

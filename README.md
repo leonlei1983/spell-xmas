@@ -18,14 +18,41 @@
 
 ### 加新一批單字的步驟
 
-1. 複製 `banks/xmas150.js` 改名成 `banks/<新id>.js`，把裡面的 `xmas150` 都換成新 id，填好 `title`、`short`、`groups`、`words`。
-2. 檢查：`node tools/check_bank.js banks/<新id>.js`。有錯會列出來（exit 1），全部 ✓ 才算好。規則：欄位齊全、英文只用小寫字母、不重複、每個字的分類都存在、最多 15 類、每類至少 4 個字、整批至少 10 個字。
-3. 在 `banks/index.js` 的 `SP_BANK_LIST` **最前面**加上 `"<新id>"`。
-4. 本機開來看一次（例：`python3 -m http.server` 後開 `http://localhost:8000/`），選單出現新的一批、島嶼地圖有對的島數。
-5. `index.html` 不用改。
+1. 寫一份純文字單字表（例 `words.txt`）。一行一個字，`#` 開頭是分類，依序放進第 1～15 座島：
+   ```
+   id: grade5a
+   title: 五年級上冊
+   short: 五上
+   # 動物 | Animals | 動物島
+   cat | 貓 | n.
+   ice cream | 冰淇淋 | n. | ★
+   ```
+   分類行是「分類名 | 英文名 | 島名」，島名可以不寫。單字行是「英文 | 中文 | 詞性」，第 4 欄寫 ★ 就是 ★ 字。
+2. `node tools/new_bank.js words.txt`：產生 `banks/<id>.js`、跑格式檢查、列出每座島幾個字。有錯會列出來（exit 1）。
+   檢查規則：欄位齊全、英文只用小寫字母、不重複、最多 15 類、每類至少 4 個字、整批至少 10 個字。
+3. 確認沒問題後加 `--add` 再跑一次：把 id 加到 `banks/index.js` 最前面，變成預設題庫。
+4. `node tests/run.cjs` 全部通過再上線。`index.html` 不用改。
+
+要看現有題庫的純文字版：`node tools/new_bank.js --export xmas150`。
 
 ### 存檔與題庫
 
 - 寵物、金幣、寶石、配件、扭蛋、每日任務、比賽紀錄是共用的；單字的熟悉度、收服、答錯紀錄以英文字為準（同一個字出現在兩批，紀錄共用）。
 - 島嶼解放、最終島是每一批各自算（存在 `sp.pet` 的 `bk.<id>`）。
 - 比賽碼帶題庫：`題庫代號/碼`，例如 `XMAS150/DAY1214`、`ALL/DAY1214`（全部混合）。沒有代號的舊比賽碼就是聖誕 150。
+
+## 測試
+
+`node tests/run.cjs`（只跑某幾個：`node tests/run.cjs load speech`）。會先檢查每個上架的題庫，再開一個本機伺服器（隨機 port），用 Chromium 跑：
+
+| 測試 | 內容 |
+|---|---|
+| bank-tool | 單字表工具：題庫轉純文字再轉回來一樣、`--add`、壞的單字表會被擋 |
+| load | 新存檔、v1、v3 存檔、測試題庫、全部混合，打開每一頁都沒有錯誤 |
+| save-upgrade | 最早一版的存檔升級：不遺失、不重複發獎；小考、比賽、評審 |
+| game | 存檔升級、屬性、島嶼地圖、帶誰出門、迷宮、手機版面 |
+| banks | 換題庫、全部混合、各題庫進度分開、比賽碼帶題庫 |
+| pick | 出題偏向還沒考過的字 |
+| speech | 小考、比賽自動唸單字 |
+
+舊版頁面（存檔升級用）直接從 git 歷史拿，不另外存檔。需要 playwright-core：設 `PLAYWRIGHT_CORE=<node_modules/playwright-core 的路徑>`，或 `npm i -D playwright-core`。截圖放在 `SP_OUT`（沒設就放系統暫存資料夾）。
