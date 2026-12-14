@@ -13,7 +13,7 @@ const REPO = path.resolve(__dirname, '..');
 const OLD = { 'old.html': 'f2e370e', 'stage2.html': '6776ac2', 'head51.html': '51b9d3c' };
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.png': 'image/png', '.svg': 'image/svg+xml' };
 
-const TESTS = ['bank-tool', 'load', 'save-upgrade', 'game', 'banks', 'pick', 'speech'];
+const TESTS = ['bank-tool', 'load', 'save-upgrade', 'game', 'banks', 'pick', 'speech', 'fx'];
 
 function checkBanks() {
   const w = {}; require('vm').runInNewContext(fs.readFileSync(path.join(REPO, 'banks/index.js'), 'utf8').replace(/\(function[\s\S]*$/, ''), { window: w });
@@ -52,6 +52,7 @@ function runOne(name, env) {
 (async () => {
   const want = process.argv.slice(2);
   const list = want.length ? want : TESTS;
+  require('./lib.cjs').loadPlaywright(); /* 找不到就印出原因並停下，不要讓每個測試各自安靜地失敗 */
   try { checkBanks(); } catch (e) { console.log('✗ 題庫檢查失敗'); process.exit(1); }
   try { execFileSync('node', [path.join(REPO, 'tools/build.js'), '--check'], { stdio: 'inherit' }); } catch (e) { process.exit(1); }
   const srv = await serve();
@@ -64,7 +65,7 @@ function runOne(name, env) {
     const r = await runOne(name, env);
     const sum = (r.out.match(/pass \d+\s+fail \d+/g) || []).pop() || '';
     console.log(`${r.code === 0 ? '✓' : '✗'} ${name.padEnd(13)} ${sum.padEnd(18)} ${r.sec}s`);
-    if (r.code !== 0) { bad++; console.log(r.out.split('\n').filter(l => /FAIL|Error|CRASH|錯|^errs/.test(l)).slice(0, 15).map(l => '    ' + l).join('\n')); }
+    if (r.code !== 0) { bad++; const ls = r.out.split('\n'), hit = ls.filter(l => /FAIL|Error|CRASH|錯|^errs|timeout/i.test(l)); /* 沒有符合的行就印最後幾行，失敗一定要看得到原因 */ console.log((hit.length ? hit.slice(0, 15) : ['（沒有 FAIL 行，最後輸出：）', ...ls.filter(Boolean).slice(-8)]).map(l => '    ' + l).join('\n')); }
   }
   srv.close();
   console.log(bad ? `\n✗ ${bad} 個測試失敗` : '\n✓ 全部通過');

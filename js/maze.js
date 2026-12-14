@@ -110,8 +110,8 @@ function newMaze(){
   M={g,W:W2,px:sx,py:sy,sx,sy,ex,ey,things,words,steps:0,isl,ik,bank,awake,cleared,bossQ,boss:bossQ.length,hearts:3,mon,bossEl,scn,hgt,stairs,trap:xt.trap,bridge:xt.bridge,ice:xt.ice,trail:[]};
 }
 function hud(){
-  $("gCoins").textContent=G.coins;$("gGem").textContent=G.gem||0;$("gFull").style.width=Math.round(G.full)+"%";$("gLv").textContent=plevel();
-  $("gName").textContent=(G.name||PETS[G.pet]?.[0]||"")+(PETS[G.pet]?" "+stars(petStar(G.pet)):"");$("gFrag").textContent=G.frag||0;$("gCh").textContent=plevel()>=2?" ⚡"+G.ch:"";
+  curShow("coins");curShow("gem");$("gFull").style.width=Math.round(G.full)+"%";$("gLv").textContent=plevel();
+  $("gName").textContent=(G.name||PETS[G.pet]?.[0]||"")+(PETS[G.pet]?" "+stars(petStar(G.pet)):"");curShow("frag");$("gCh").textContent=plevel()>=2?" ⚡"+G.ch:"";
   const mz=mode==="maze";
   $("gHome").hidden=!mz;$("gGo").hidden=mz;$("gFeed").hidden=mz;$("gGacha").hidden=mz;$("dpad").hidden=!mz||!M||!M.steps;
   $("gRoll").hidden=!mz||!M||M.steps>0;{const b=$("gMap"),on=mz&&!!M&&!!D&&!!D.grp;b.hidden=!on;if(on)b.textContent=D.ovOn?"回到寵物":"看全圖"}$("gHp").hidden=!mz||!M;if(mz&&M)$("gHp").textContent="♥".repeat(M.hearts)+"♡".repeat(3-M.hearts);$("gSteps").hidden=!mz||!M||!M.steps;if(mz&&M)$("gSteps").textContent=`還可以走 ${M.steps} 步`;

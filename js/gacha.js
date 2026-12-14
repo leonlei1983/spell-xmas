@@ -27,7 +27,7 @@ function gachaRoll(kind,rng=Math.random,nopity){const star=gachaStar(kind,rng,no
 function gachaGive(it){let isNew=false,frag=0;
   if(it.kind==="pet"){const k=it.id+"@"+it.el;if(G.pets.includes(k))frag=FRAG[it.star];else{G.pets.push(k);isNew=true}}
   else if(G.own.includes(it.id))frag=FRAG[it.star];else{G.own.push(it.id);isNew=true}
-  if(frag)G.frag=(G.frag||0)+frag;gsave();if(it.kind==="pet")checkDexGems();return Object.assign({},it,{isNew,frag})}
+  if(frag){flyCur("frag",frag);G.frag=(G.frag||0)+frag}gsave();if(it.kind==="pet")checkDexGems();return Object.assign({},it,{isNew,frag})}
 const canPay=how=>how==="gem"?(G.gem||0)>=GEM_COST:how==="coin"&&G.coins>=COIN_COST;
 function gachaPull(kind,how,rng){if(!canPay(how)||(kind!=="pet"&&kind!=="acc"))return null;
   if(how==="gem")G.gem-=GEM_COST;else G.coins-=COIN_COST;const r=gachaGive(gachaRoll(kind,rng));hud();return r}
@@ -63,7 +63,7 @@ function gachaReveal(res,tab){const tok=++GA_TOK,still=matchMedia("(prefers-redu
 let EXS={id:"fox",el:"fire",acc:"",msg:""};
 function gacha(tab="egg"){
   if(tab!=="ex")EXS.msg="";
-  const meta=`<div class="gmeta">寶石 <b>${G.gem||0}</b>　金幣 <b>${G.coins}</b>　星星碎片 <b>${G.frag||0}</b></div>`,
+  const meta=`<div class="gmeta">${ico("gem")}<b>${G.gem||0}</b>　${ico("coins")}<b>${G.coins}</b>　${ico("frag")}<b>${G.frag||0}</b></div>`,
    tabs=`<div class="row">${[["egg","寵物蛋"],["ball","配件球"],["ex","兌換"]].map(([id,n])=>`<button class="gbtn ${tab===id?"":"lt"}" data-ga="${id}">${n}</button>`).join("")}</div>`;
   if(tab==="ex")return exchangeScreen(meta,tabs);
   const kind=tab==="egg"?"pet":"acc",gs=Math.max(0,GEM_COST-(G.gem||0)),cs=Math.max(0,COIN_COST-G.coins);

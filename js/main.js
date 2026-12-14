@@ -2,7 +2,7 @@
 /* daily gem for opening the game */
 if(store.get("sp.gemDay","")!==today()){store.set("sp.gemDay",today());setTimeout(()=>addGem(1,"今天第一次來玩"),1500)}
 
-if(store.get("sp.debug",0))window.__g={get M(){return M},move,get D(){return D},reward,W,earnNote,pickWord,dailyGroups,G,startIsland,islandMap,shop,collected,todayTasks,taskLog,get mode(){return mode},
+if(store.get("sp.debug",0))window.__g={get M(){return M},addCoins,addGem,move,get D(){return D},reward,W,earnNote,pickWord,dailyGroups,G,startIsland,islandMap,shop,collected,todayTasks,taskLog,get mode(){return mode},
   gacha,gachaStar,gachaRoll,gachaGive,gachaPull,gachaFree,gachaReveal,exchangePet,exchangeAcc,checkDexGems,petDexCount,renderPetDex,pickPet,petList,curKey,revealCard,chestBonus,isleBonus,islandCleared,challenge,
   beats,BEATS,EL_ALL,ISLE_EL,MON_SHAPES,MON_ALL,monEl,monShape,monKey,bossKey,newMaze,bringPet,chartHtml,ISLE,exchangeScreen,get EXS(){return EXS},
   PET_INFO,ACC_INFO,ELEM_INFO,PET_SVG,STAR_P,FRAG,EXC,ACC_POOL,OLD5,petsOfStar,accsOfStar,accInfo,petPrice,accPrice,hud,gsave,drawPet,sticker,

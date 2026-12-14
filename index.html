@@ -7,7 +7,7 @@
 <meta name="claude:search" content="給國小學童背英文單字的練習頁：150 個拼字比賽單字依主題分成 15 組，每個字可以點來聽發音。另有拼字小考，可以聽英文或看中文後用鍵盤打字或在畫布上手寫作答，答錯的字會記下來再練，答對拿金幣。遊戲分頁可以養寵物、在立體小島迷宮擲骰子探險，遇到怪物和魔王要拼單字，還有單字圖鑑。綠白紅的聖誕配色。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=85ce4352">
+<link rel="stylesheet" href="css/style.css?v=8dec0ae3">
 </head>
 <body>
 <header class="slim">
@@ -45,7 +45,7 @@
 <div id="game" hidden>
 <div class="daily" id="dailyG"></div>
 <section class="gband" id="gband"><div class="gdev"><div class="scr" id="scr"><canvas id="gc" aria-label="寵物和迷宮的畫面"></canvas><button class="gmap" id="gMap" type="button" hidden>看全圖</button><div class="gov" id="gov" hidden></div></div>
-<div class="ghud"><span>金幣 <b id="gCoins">0</b></span><span>寶石 <b id="gGem">0</b></span><span>碎片 <b id="gFrag">0</b></span><span><span id="gName"></span> 等級 <b id="gLv">1</b><b id="gCh" style="color:#e0a400"></b></span><span>飽足 <span class="gbar"><i id="gFull"></i></span></span>
+<div class="ghud"><span class="cur" title="金幣"><i data-ico="coins"></i><span class="sr">金幣</span><b id="gCoins">0</b></span><span class="cur" title="寶石"><i data-ico="gem"></i><span class="sr">寶石</span><b id="gGem">0</b></span><span class="cur" title="星星碎片"><i data-ico="frag"></i><span class="sr">碎片</span><b id="gFrag">0</b></span><span><span id="gName"></span> 等級 <b id="gLv">1</b><b id="gCh" style="color:#e0a400"></b></span><span>飽足 <span class="gbar"><i id="gFull"></i></span></span>
 <div class="gbtns"><button class="gbtn lt" id="gPet">換寵物</button><button class="gbtn" id="gFeed">商店</button><button class="gbtn" id="gGacha">扭蛋</button><button class="gbtn" id="gGo">去探險</button><span id="gHp" class="ghp" hidden></span><span id="gSteps" class="gsteps" hidden></span><button class="gbtn" id="gRoll" hidden style="background:#e0592a">答題擲骰子</button><button class="gbtn" id="gHome" hidden>回家</button></div></div>
 <div class="dpad" id="dpad" hidden><button class="u" data-d="0,-1" aria-label="往上">▲</button><button class="l" data-d="-1,0" aria-label="往左">◀</button><button class="d" data-d="0,1" aria-label="往下">▼</button><button class="r" data-d="1,0" aria-label="往右">▶</button></div>
 </div></section>
@@ -80,6 +80,6 @@
 </main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="banks/index.js?v=f99048f8"></script>
-<script src="app.js?v=ceaec3d6"></script>
+<script src="app.js?v=6ac945c3"></script>
 </body>
 </html>

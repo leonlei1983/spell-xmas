@@ -17,7 +17,7 @@
 | `tools/` | `build.js` 合併程式、`new_bank.js` 單字表轉題庫、`check_bank.js` 題庫檢查 |
 | `tests/` | 測試（見最後一節） |
 
-`js/` 各檔：`core` 存檔、題庫載入、熟悉度、發音 → `learn-quiz` 背誦、小考 → `art` 寵物／怪物／配件 SVG → `pet` 寵物狀態、金幣 → `3d-base`、`scenes`、`3d-render` 3D 迷宮與 8 種場景 → `game` 選寵物、商店、挑字、島嶼、任務 → `gacha` 扭蛋、圖鑑 → `maze` 迷宮題目、移動、HUD → `save-ui` 進度碼 → `race` 拼字比賽 → `main` 開機、分頁。
+`js/` 各檔：`core` 存檔、題庫載入、熟悉度、發音 → `learn-quiz` 背誦、小考 → `art` 寵物／怪物／配件 SVG → `pet` 寵物狀態、金幣 → `fx` 金幣／寶石／碎片圖示、飛進上方欄動畫 → `3d-base`、`scenes`、`3d-render` 3D 迷宮與 8 種場景 → `game` 選寵物、商店、挑字、島嶼、任務 → `gacha` 扭蛋、圖鑑 → `maze` 迷宮題目、移動、HUD → `save-ui` 進度碼 → `race` 拼字比賽 → `main` 開機、分頁。
 
 改程式：
 - 改 `js/` 底下的檔，**不要直接改 `app.js`**。commit 時 pre-commit 會自動跑 `node tools/build.js`（重新合併 `app.js`、更新 `index.html` 的 `?v=`）。新 clone 的 repo 要先跑一次 `git config core.hooksPath .githooks`。
@@ -74,5 +74,6 @@
 | banks | 換題庫、全部混合、各題庫進度分開、比賽碼帶題庫 |
 | pick | 出題偏向還沒考過的字 |
 | speech | 小考、比賽自動唸單字 |
+| fx | 上方欄圖示；賺到時圖示飛進欄位、數字跳動、最後等於存檔值；看不到欄位時不飛 |
 
 舊版頁面（存檔升級用）直接從 git 歷史拿，不另外存檔。需要 playwright-core：設 `PLAYWRIGHT_CORE=<node_modules/playwright-core 的路徑>`，或 `npm i -D playwright-core`。截圖放在 `SP_OUT`（沒設就放系統暫存資料夾）。

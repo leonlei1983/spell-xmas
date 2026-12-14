@@ -22,10 +22,10 @@ new ResizeObserver(gsize).observe(gc);gsize();
 let mode="home",M=null,toastT=0,toastMsg="",bump=0;
 /* soft sound effects (Web Audio, no files); off switch in header */
 let AC=null,SFX=store.get("sp.sfx",1);
-function sfx(k){if(!SFX)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume();
-  const notes={ok:[[784,0,.12],[1047,.09,.18]],win:[[659,0,.1],[784,.08,.1],[1047,.16,.22]],no:[[330,0,.16],[262,.1,.2]],coin:[[1319,0,.07],[1760,.05,.1]],tick:[[600+Math.random()*200,0,.03]],step:[[440,0,.05]]}[k]||[];
-  const vol={ok:.07,win:.07,no:.05,coin:.04,tick:.025,step:.03}[k]||.04,t0=AC.currentTime+.01;
-  for(const[f,d,len]of notes){const o=AC.createOscillator(),g=AC.createGain();o.type=k==="no"?"triangle":"sine";o.frequency.value=f;
+function sfx(k,pt){if(!SFX)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume();
+  const notes={ok:[[784,0,.12],[1047,.09,.18]],win:[[659,0,.1],[784,.08,.1],[1047,.16,.22]],no:[[330,0,.16],[262,.1,.2]],coin:[[1319,0,.07],[1760,.05,.1]],ting:[[1976,0,.05],[2637,.03,.09]],tick:[[600+Math.random()*200,0,.03]],step:[[440,0,.05]]}[k]||[];
+  const vol={ok:.07,win:.07,no:.05,coin:.04,ting:.03,tick:.025,step:.03}[k]||.04,t0=AC.currentTime+.01;
+  for(const[f,d,len]of notes){const o=AC.createOscillator(),g=AC.createGain();o.type=k==="no"?"triangle":"sine";o.frequency.value=f*(pt||1);
     g.gain.setValueAtTime(0,t0+d);g.gain.linearRampToValueAtTime(vol,t0+d+.01);g.gain.exponentialRampToValueAtTime(.0001,t0+d+len);o.connect(g).connect(AC.destination);o.start(t0+d);o.stop(t0+d+len+.02)}}catch{}}
 function setSfx(v){SFX=v;store.set("sp.sfx",v);$("sfxOn").setAttribute("aria-pressed",!!v);$("sfxOff").setAttribute("aria-pressed",!v);if(v)sfx("coin")}
 $("sfxOn").onclick=()=>setSfx(1);$("sfxOff").onclick=()=>setSfx(0);setSfx(SFX);
@@ -34,8 +34,8 @@ function showErr(where,e){try{const m=(e&&(e.message||e.reason&&e.reason.message
   b.textContent="出錯了（"+where+"）："+String(m).slice(0,160)+"　請截圖給大人，點這裡關掉"}catch{}}
 addEventListener("error",e=>{if(e.message==="Script error."||e.target!==window&&!e.error)return;showErr("程式",e.error||e.message)});addEventListener("unhandledrejection",e=>showErr("程式",e.reason));
 function toast(m){toastMsg=m;toastT=Date.now()+1800}
-function addGem(n,why){G.gem=(G.gem||0)+n;gsave();hud();sfx("win");setTimeout(()=>toast(`+${n} 寶石 ${why||""}`),900)}
-function addCoins(n,why){if(n<=0){toast(why||"這題沒有金幣");return}sfx("coin");G.coins+=n;gsave();hud();toast(`+${n} 金幣 ${why||""}`)}
+function addGem(n,why){flyCur("gem",n);G.gem=(G.gem||0)+n;gsave();hud();if(!PEND.gem)sfx("win");setTimeout(()=>toast(`+${n} 寶石 ${why||""}`),900)}
+function addCoins(n,why){if(n<=0){toast(why||"這題沒有金幣");return}flyCur("coins",n);if(!PEND.coins)sfx("coin");G.coins+=n;gsave();hud();toast(`+${n} 金幣 ${why||""}`)}
 /* coins for answering a word right: fresh words and new groups pay more, repeating the same word or group pays less */
 function today(){const d=new Date();return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()}
 function dailyGroups(){const s=today();let h=2166136261;for(const ch of s){h^=ch.charCodeAt(0);h=Math.imul(h,16777619)>>>0}

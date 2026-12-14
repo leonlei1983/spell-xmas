@@ -704,10 +704,10 @@ new ResizeObserver(gsize).observe(gc);gsize();
 let mode="home",M=null,toastT=0,toastMsg="",bump=0;
 /* soft sound effects (Web Audio, no files); off switch in header */
 let AC=null,SFX=store.get("sp.sfx",1);
-function sfx(k){if(!SFX)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume();
-  const notes={ok:[[784,0,.12],[1047,.09,.18]],win:[[659,0,.1],[784,.08,.1],[1047,.16,.22]],no:[[330,0,.16],[262,.1,.2]],coin:[[1319,0,.07],[1760,.05,.1]],tick:[[600+Math.random()*200,0,.03]],step:[[440,0,.05]]}[k]||[];
-  const vol={ok:.07,win:.07,no:.05,coin:.04,tick:.025,step:.03}[k]||.04,t0=AC.currentTime+.01;
-  for(const[f,d,len]of notes){const o=AC.createOscillator(),g=AC.createGain();o.type=k==="no"?"triangle":"sine";o.frequency.value=f;
+function sfx(k,pt){if(!SFX)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume();
+  const notes={ok:[[784,0,.12],[1047,.09,.18]],win:[[659,0,.1],[784,.08,.1],[1047,.16,.22]],no:[[330,0,.16],[262,.1,.2]],coin:[[1319,0,.07],[1760,.05,.1]],ting:[[1976,0,.05],[2637,.03,.09]],tick:[[600+Math.random()*200,0,.03]],step:[[440,0,.05]]}[k]||[];
+  const vol={ok:.07,win:.07,no:.05,coin:.04,ting:.03,tick:.025,step:.03}[k]||.04,t0=AC.currentTime+.01;
+  for(const[f,d,len]of notes){const o=AC.createOscillator(),g=AC.createGain();o.type=k==="no"?"triangle":"sine";o.frequency.value=f*(pt||1);
     g.gain.setValueAtTime(0,t0+d);g.gain.linearRampToValueAtTime(vol,t0+d+.01);g.gain.exponentialRampToValueAtTime(.0001,t0+d+len);o.connect(g).connect(AC.destination);o.start(t0+d);o.stop(t0+d+len+.02)}}catch{}}
 function setSfx(v){SFX=v;store.set("sp.sfx",v);$("sfxOn").setAttribute("aria-pressed",!!v);$("sfxOff").setAttribute("aria-pressed",!v);if(v)sfx("coin")}
 $("sfxOn").onclick=()=>setSfx(1);$("sfxOff").onclick=()=>setSfx(0);setSfx(SFX);
@@ -716,8 +716,8 @@ function showErr(where,e){try{const m=(e&&(e.message||e.reason&&e.reason.message
   b.textContent="出錯了（"+where+"）："+String(m).slice(0,160)+"　請截圖給大人，點這裡關掉"}catch{}}
 addEventListener("error",e=>{if(e.message==="Script error."||e.target!==window&&!e.error)return;showErr("程式",e.error||e.message)});addEventListener("unhandledrejection",e=>showErr("程式",e.reason));
 function toast(m){toastMsg=m;toastT=Date.now()+1800}
-function addGem(n,why){G.gem=(G.gem||0)+n;gsave();hud();sfx("win");setTimeout(()=>toast(`+${n} 寶石 ${why||""}`),900)}
-function addCoins(n,why){if(n<=0){toast(why||"這題沒有金幣");return}sfx("coin");G.coins+=n;gsave();hud();toast(`+${n} 金幣 ${why||""}`)}
+function addGem(n,why){flyCur("gem",n);G.gem=(G.gem||0)+n;gsave();hud();if(!PEND.gem)sfx("win");setTimeout(()=>toast(`+${n} 寶石 ${why||""}`),900)}
+function addCoins(n,why){if(n<=0){toast(why||"這題沒有金幣");return}flyCur("coins",n);if(!PEND.coins)sfx("coin");G.coins+=n;gsave();hud();toast(`+${n} 金幣 ${why||""}`)}
 /* coins for answering a word right: fresh words and new groups pay more, repeating the same word or group pays less */
 function today(){const d=new Date();return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()}
 function dailyGroups(){const s=today();let h=2166136261;for(const ch of s){h^=ch.charCodeAt(0);h=Math.imul(h,16777619)>>>0}
@@ -755,6 +755,37 @@ function drawPet(x,y,s,t,happy,kind,mods){
   gx.fillStyle="#0002";gx.beginPath();gx.ellipse(x,bottom-2*s,size*.34,size*.07,0,0,7);gx.fill();
   gx.save();gx.translate(x,bottom);gx.scale(1/sq,sq);gx.drawImage(im,-size/2,-size*.95,size,size);gx.restore();
 }
+/* ==================== js/fx.js ==================== */
+/* 金幣／寶石／碎片圖示（程式畫的 SVG）、賺到時飛進上方欄的動畫、數字跳動 */
+const ICON={
+  coins:`<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#f6b90d" stroke="#a86f00" stroke-width="1.8"/><circle cx="12" cy="12" r="6.6" fill="#ffd23f" stroke="#d99a00" stroke-width="1.4"/><path d="M12 8.2v7.6M9.8 10.2h4.4" stroke="#c98a00" stroke-width="1.8" stroke-linecap="round"/><path d="M6.6 8.4a6.4 6.4 0 0 1 3.6-3" stroke="#fff" stroke-opacity=".75" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg>`,
+  gem:`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3.5h10l4.5 5.5L12 21 2.5 9z" fill="#35c3f3" stroke="#11679a" stroke-width="1.6" stroke-linejoin="round"/><path d="M2.5 9h19L12 21z" fill="#1d9fdc"/><path d="M7 3.5 9.2 9 12 21 14.8 9 17 3.5" fill="none" stroke="#11679a" stroke-width="1" stroke-linejoin="round" opacity=".6"/><path d="M9.2 9 12 3.5 14.8 9z" fill="#9be9ff"/><path d="M5.2 8 7.4 5" stroke="#fff" stroke-width="1.5" stroke-linecap="round" opacity=".9"/></svg>`,
+  frag:`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.2l2.7 6.1 6.6.6-5 4.4 1.5 6.5L12 16.4l-5.8 3.4 1.5-6.5-5-4.4 6.6-.6z" fill="#c48cf7" stroke="#6d32a8" stroke-width="1.6" stroke-linejoin="round"/><path d="M12 5.5 10.6 10l2.6 1.6-2 4.8" fill="none" stroke="#fff" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" opacity=".85"/><circle cx="19.5" cy="3.8" r="1.3" fill="#ffe86b"/></svg>`};
+const ico=k=>`<i class="ico">${ICON[k]}</i>`;
+document.querySelectorAll("[data-ico]").forEach(e=>{e.innerHTML=ICON[e.dataset.ico];e.classList.add("ico")});
+const CUR_ID={coins:"gCoins",gem:"gGem",frag:"gFrag"};
+const SHOWN={coins:G.coins||0,gem:G.gem||0,frag:G.frag||0},PEND={coins:0,gem:0,frag:0},ROLL={};
+const lowMotion=()=>matchMedia("(prefers-reduced-motion: reduce)").matches;
+/* number rolls from what is shown to v */
+function rollTo(k,v){const el=$(CUR_ID[k]);if(!el)return;cancelAnimationFrame(ROLL[k]);const a=SHOWN[k],t0=performance.now(),dur=Math.min(500,120+Math.abs(v-a)*25);SHOWN[k]=v;
+  if(a===v||lowMotion()){el.textContent=v;return}
+  const step=t=>{const p=Math.min(1,(t-t0)/dur),e=1-(1-p)*(1-p);el.textContent=Math.round(a+(v-a)*e);if(p<1)ROLL[k]=requestAnimationFrame(step)};ROLL[k]=requestAnimationFrame(step)}
+/* hud() calls this; while icons are still flying, they update the number when they land */
+function curShow(k){const v=G[k]||0;if(PEND[k])return;cancelAnimationFrame(ROLL[k]);SHOWN[k]=v;const el=$(CUR_ID[k]);if(el)el.textContent=v}
+/* n icons burst from the game screen and fly into the bar; each one that lands plays a ting and bumps the number */
+function flyCur(k,n,from){const el=$(CUR_ID[k]);if(!el||!el.offsetParent||n<=0||lowMotion())return;
+  const src=(from&&from.offsetParent?from:$("scr")).getBoundingClientRect(),dst=(el.previousElementSibling||el).getBoundingClientRect();
+  const sx=src.left+src.width/2,sy=src.top+src.height*.45,tx=dst.left+dst.width/2,ty=dst.top+dst.height/2;
+  const m=Math.max(1,Math.min(k==="coins"?12:6,n)),start=SHOWN[k],end=start+n;PEND[k]++;let landed=0;
+  for(let i=0;i<m;i++){const d=document.createElement("div");d.className="flyc";d.innerHTML=ICON[k];document.body.appendChild(d);
+    const ang=Math.random()*Math.PI*2,r=30+Math.random()*50,bx=sx+Math.cos(ang)*r,by=sy+Math.sin(ang)*r*.7,cx=(bx+tx)/2+(Math.random()-.5)*80,cy=Math.min(by,ty)-60-Math.random()*60;
+    const fr=[];for(let j=0;j<=16;j++){const p=j/16;let x,y,s;if(p<=.25){const q=p/.25,e=1-(1-q)*(1-q);x=sx+(bx-sx)*e;y=sy+(by-sy)*e;s=.4+.8*e}
+      else{const q=(p-.25)/.75,e=q*q,u=1-e;x=u*u*bx+2*u*e*cx+e*e*tx;y=u*u*by+2*u*e*cy+e*e*ty;s=1.2-.5*e}
+      fr.push({transform:`translate(${x-14}px,${y-14}px) scale(${s}) rotate(${p*(k==="coins"?540:200)}deg)`,offset:p})}
+    const an=d.animate(fr,{duration:700+Math.random()*150,delay:i*70,easing:"linear",fill:"both"});
+    an.onfinish=()=>{d.remove();landed++;sfx("ting",1+landed*.06+(k==="coins"?0:.35));rollTo(k,landed>=m?end:Math.round(start+n*landed/m));
+      el.parentElement.classList.remove("pop");void el.parentElement.offsetWidth;el.parentElement.classList.add("pop");
+      if(landed>=m){PEND[k]--;sfx(k==="coins"?"coin":"win");if(!PEND[k])rollTo(k,G[k]||0)}}}}
 /* ==================== js/3d-base.js ==================== */
 /* 3D 迷宮基礎：three.js 初始化、貼紙材質、小幾何工具 */
 /* 3D maze diorama: walls are blocks, characters are paper stickers standing in it */
@@ -1533,7 +1564,7 @@ function gachaRoll(kind,rng=Math.random,nopity){const star=gachaStar(kind,rng,no
 function gachaGive(it){let isNew=false,frag=0;
   if(it.kind==="pet"){const k=it.id+"@"+it.el;if(G.pets.includes(k))frag=FRAG[it.star];else{G.pets.push(k);isNew=true}}
   else if(G.own.includes(it.id))frag=FRAG[it.star];else{G.own.push(it.id);isNew=true}
-  if(frag)G.frag=(G.frag||0)+frag;gsave();if(it.kind==="pet")checkDexGems();return Object.assign({},it,{isNew,frag})}
+  if(frag){flyCur("frag",frag);G.frag=(G.frag||0)+frag}gsave();if(it.kind==="pet")checkDexGems();return Object.assign({},it,{isNew,frag})}
 const canPay=how=>how==="gem"?(G.gem||0)>=GEM_COST:how==="coin"&&G.coins>=COIN_COST;
 function gachaPull(kind,how,rng){if(!canPay(how)||(kind!=="pet"&&kind!=="acc"))return null;
   if(how==="gem")G.gem-=GEM_COST;else G.coins-=COIN_COST;const r=gachaGive(gachaRoll(kind,rng));hud();return r}
@@ -1569,7 +1600,7 @@ function gachaReveal(res,tab){const tok=++GA_TOK,still=matchMedia("(prefers-redu
 let EXS={id:"fox",el:"fire",acc:"",msg:""};
 function gacha(tab="egg"){
   if(tab!=="ex")EXS.msg="";
-  const meta=`<div class="gmeta">寶石 <b>${G.gem||0}</b>　金幣 <b>${G.coins}</b>　星星碎片 <b>${G.frag||0}</b></div>`,
+  const meta=`<div class="gmeta">${ico("gem")}<b>${G.gem||0}</b>　${ico("coins")}<b>${G.coins}</b>　${ico("frag")}<b>${G.frag||0}</b></div>`,
    tabs=`<div class="row">${[["egg","寵物蛋"],["ball","配件球"],["ex","兌換"]].map(([id,n])=>`<button class="gbtn ${tab===id?"":"lt"}" data-ga="${id}">${n}</button>`).join("")}</div>`;
   if(tab==="ex")return exchangeScreen(meta,tabs);
   const kind=tab==="egg"?"pet":"acc",gs=Math.max(0,GEM_COST-(G.gem||0)),cs=Math.max(0,COIN_COST-G.coins);
@@ -1734,8 +1765,8 @@ function newMaze(){
   M={g,W:W2,px:sx,py:sy,sx,sy,ex,ey,things,words,steps:0,isl,ik,bank,awake,cleared,bossQ,boss:bossQ.length,hearts:3,mon,bossEl,scn,hgt,stairs,trap:xt.trap,bridge:xt.bridge,ice:xt.ice,trail:[]};
 }
 function hud(){
-  $("gCoins").textContent=G.coins;$("gGem").textContent=G.gem||0;$("gFull").style.width=Math.round(G.full)+"%";$("gLv").textContent=plevel();
-  $("gName").textContent=(G.name||PETS[G.pet]?.[0]||"")+(PETS[G.pet]?" "+stars(petStar(G.pet)):"");$("gFrag").textContent=G.frag||0;$("gCh").textContent=plevel()>=2?" ⚡"+G.ch:"";
+  curShow("coins");curShow("gem");$("gFull").style.width=Math.round(G.full)+"%";$("gLv").textContent=plevel();
+  $("gName").textContent=(G.name||PETS[G.pet]?.[0]||"")+(PETS[G.pet]?" "+stars(petStar(G.pet)):"");curShow("frag");$("gCh").textContent=plevel()>=2?" ⚡"+G.ch:"";
   const mz=mode==="maze";
   $("gHome").hidden=!mz;$("gGo").hidden=mz;$("gFeed").hidden=mz;$("gGacha").hidden=mz;$("dpad").hidden=!mz||!M||!M.steps;
   $("gRoll").hidden=!mz||!M||M.steps>0;{const b=$("gMap"),on=mz&&!!M&&!!D&&!!D.grp;b.hidden=!on;if(on)b.textContent=D.ovOn?"回到寵物":"看全圖"}$("gHp").hidden=!mz||!M;if(mz&&M)$("gHp").textContent="♥".repeat(M.hearts)+"♡".repeat(3-M.hearts);$("gSteps").hidden=!mz||!M||!M.steps;if(mz&&M)$("gSteps").textContent=`還可以走 ${M.steps} 步`;
@@ -1882,7 +1913,7 @@ $("goRace").onclick=raceSetup;
 /* daily gem for opening the game */
 if(store.get("sp.gemDay","")!==today()){store.set("sp.gemDay",today());setTimeout(()=>addGem(1,"今天第一次來玩"),1500)}
 
-if(store.get("sp.debug",0))window.__g={get M(){return M},move,get D(){return D},reward,W,earnNote,pickWord,dailyGroups,G,startIsland,islandMap,shop,collected,todayTasks,taskLog,get mode(){return mode},
+if(store.get("sp.debug",0))window.__g={get M(){return M},addCoins,addGem,move,get D(){return D},reward,W,earnNote,pickWord,dailyGroups,G,startIsland,islandMap,shop,collected,todayTasks,taskLog,get mode(){return mode},
   gacha,gachaStar,gachaRoll,gachaGive,gachaPull,gachaFree,gachaReveal,exchangePet,exchangeAcc,checkDexGems,petDexCount,renderPetDex,pickPet,petList,curKey,revealCard,chestBonus,isleBonus,islandCleared,challenge,
   beats,BEATS,EL_ALL,ISLE_EL,MON_SHAPES,MON_ALL,monEl,monShape,monKey,bossKey,newMaze,bringPet,chartHtml,ISLE,exchangeScreen,get EXS(){return EXS},
   PET_INFO,ACC_INFO,ELEM_INFO,PET_SVG,STAR_P,FRAG,EXC,ACC_POOL,OLD5,petsOfStar,accsOfStar,accInfo,petPrice,accPrice,hud,gsave,drawPet,sticker,
