@@ -127,7 +127,7 @@ function frame(t){requestAnimationFrame(frame);if($("game").hidden)return;
     const toastOn=toastT>Date.now();
     if(use3d){render3d(t);if(toastOn||lastToast){gx.clearRect(0,0,GW,GH);lastToast=toastOn}}
     else{if(t-lastHome<33)return;lastHome=t;gx.clearRect(0,0,GW,GH);if(mode==="maze"&&M)drawMaze(t);else drawHome(t)}
-    if(toastOn){gx.font="700 15px 'Noto Sans TC',sans-serif";const w=gx.measureText(toastMsg).width+28;gx.fillStyle="#fffdf7";rr(GW/2-w/2,10,w,30,15);gx.fill();gx.fillStyle="#1c2a23";gx.fillText(toastMsg,GW/2-w/2+14,30)}
+    if(toastOn){gx.font="700 15px 'Noto Sans TC',sans-serif";const w=gx.measureText(toastMsg).width+28;gx.fillStyle="#fffdf7";rr(GW/2-w/2,50,w,30,15);gx.fill();gx.fillStyle="#1c2a23";gx.fillText(toastMsg,GW/2-w/2+14,70)}
   }catch(e){if(!loopErr++)showErr("畫面",e)}}
 requestAnimationFrame(frame);
 

@@ -114,7 +114,7 @@ select{min-height:44px;border:2px solid var(--line);border-radius:12px;padding:6
 .gbtns{display:flex;flex-wrap:wrap;gap:8px;margin-left:auto}
 .gbtn{border:0;border-radius:12px;min-height:44px;padding:8px 14px;font-weight:700;background:#2a3b33;color:#fff}
 .gbtn.lt{background:#fff;color:#2a3b33;border:2px solid #2a3b33}
-.gov{position:absolute;inset:0;background:#10231acc;display:grid;place-items:safe center;padding:12px;overflow:auto}
+.gov{position:absolute;inset:0;z-index:3;background:#10231acc;display:grid;place-items:safe center;padding:12px;overflow:auto}
 .gbox{background:#fffdf7;color:#1c2a23;border-radius:16px;padding:14px 16px;width:min(100%,460px);display:grid;gap:10px;text-align:center}
 .gbox h3{margin:0;font-size:20px}
 .gbox .zh{font-size:26px;font-weight:700}
@@ -196,3 +196,5 @@ header.slim{padding-top:14px}header.slim p{display:none}header.slim h1{font-size
 .cur.pop .ico{animation:curpop .28s ease-out}.cur.pop b{animation:curnum .28s ease-out;display:inline-block}
 @keyframes curpop{40%{transform:scale(1.45) rotate(-10deg)}}@keyframes curnum{40%{transform:scale(1.35);color:#e08a00}}
 .flyc{position:fixed;left:0;top:0;width:28px;height:28px;z-index:60;pointer-events:none;filter:drop-shadow(0 2px 2px #0005)}.flyc svg{width:100%;height:100%}
+.gcur{position:absolute;left:8px;top:8px;z-index:2;display:flex;flex-wrap:wrap;gap:6px;pointer-events:none}
+.gcur .cur{background:#fffdf7e8;color:#1c2a23;border-radius:18px;padding:3px 11px 3px 5px;box-shadow:0 2px 0 #0003;min-width:62px}.gcur b{font-size:17px;font-weight:800}

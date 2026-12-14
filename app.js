@@ -773,7 +773,7 @@ function rollTo(k,v){const el=$(CUR_ID[k]);if(!el)return;cancelAnimationFrame(RO
 /* hud() calls this; while icons are still flying, they update the number when they land */
 function curShow(k){const v=G[k]||0;if(PEND[k])return;cancelAnimationFrame(ROLL[k]);SHOWN[k]=v;const el=$(CUR_ID[k]);if(el)el.textContent=v}
 /* n icons burst from the game screen and fly into the bar; each one that lands plays a ting and bumps the number */
-function flyCur(k,n,from){const el=$(CUR_ID[k]);if(!el||!el.offsetParent||n<=0||lowMotion())return;
+function flyCur(k,n,from){const el=$(CUR_ID[k]);if(!el||!el.offsetParent||n<=0||lowMotion()||!$("gov").hidden)return; /* 對話框開著（扭蛋、島嶼地圖）時不飛，數字直接更新 */
   const src=(from&&from.offsetParent?from:$("scr")).getBoundingClientRect(),dst=(el.previousElementSibling||el).getBoundingClientRect();
   const sx=src.left+src.width/2,sy=src.top+src.height*.45,tx=dst.left+dst.width/2,ty=dst.top+dst.height/2;
   const m=Math.max(1,Math.min(k==="coins"?12:6,n)),start=SHOWN[k],end=start+n;PEND[k]++;let landed=0;
@@ -1390,7 +1390,7 @@ function frame(t){requestAnimationFrame(frame);if($("game").hidden)return;
     const toastOn=toastT>Date.now();
     if(use3d){render3d(t);if(toastOn||lastToast){gx.clearRect(0,0,GW,GH);lastToast=toastOn}}
     else{if(t-lastHome<33)return;lastHome=t;gx.clearRect(0,0,GW,GH);if(mode==="maze"&&M)drawMaze(t);else drawHome(t)}
-    if(toastOn){gx.font="700 15px 'Noto Sans TC',sans-serif";const w=gx.measureText(toastMsg).width+28;gx.fillStyle="#fffdf7";rr(GW/2-w/2,10,w,30,15);gx.fill();gx.fillStyle="#1c2a23";gx.fillText(toastMsg,GW/2-w/2+14,30)}
+    if(toastOn){gx.font="700 15px 'Noto Sans TC',sans-serif";const w=gx.measureText(toastMsg).width+28;gx.fillStyle="#fffdf7";rr(GW/2-w/2,50,w,30,15);gx.fill();gx.fillStyle="#1c2a23";gx.fillText(toastMsg,GW/2-w/2+14,70)}
   }catch(e){if(!loopErr++)showErr("畫面",e)}}
 requestAnimationFrame(frame);
 
